@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: Colors.cardBg, borderRadius: BorderRadius.lg, padding: 20, gap: 20 },
   head: { gap: 6 },
   month: { ...TextStyles.caption, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: Colors.primary },
-  headline: { ...TextStyles.title1, fontSize: 24, lineHeight: 30, color: Colors.dark },
+  headline: { ...TextStyles.title2, color: Colors.dark },
   sub: { ...TextStyles.body, color: Colors.label2 },
 
   wallBlock: { gap: 10 },
