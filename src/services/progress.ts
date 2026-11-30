@@ -27,7 +27,7 @@ import { copyText } from './appCopy';
 const RATED_XP_SINCE = '2026-10-12';
 
 /**
- * The XP a log earned. Until 2026-11-30 a rated log stored at most 2 points
+ * The XP a log earned. Until 2026-11-29 a rated log stored at most 2 points
  * (the old easy/challenging binary) while a 3 earned 3, so a delete left 1 XP
  * behind. New logs store what they earned; this reads the older ones right.
  */

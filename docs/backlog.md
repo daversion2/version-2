@@ -629,12 +629,6 @@ Today invite, Avoidance uses the words) are in e39b1f3 (OTA iOS 01a22a41-b3ea-7f
 screen. Next: the founder uses it, then decides on release (check the App Store
 age rating for "Hell no" and "Hell" first).
 
-**Deleting a session rated 3 leaves 1 XP behind** *(added 2026-11-29)*
-Seen on a test account: a sit rated 3 earned 3 XP and deleting it took back 2.
-`logPractice` in `services/practices.ts` stores `points` as 1 or 2 from the old
-easy/challenging difficulty, while the XP earned follows the 1–3 rating, and
-`deleteCompletionLog` subtracts the stored `points`. Store what was earned.
-
 **What the voice says: the report** *(added 2026-11-29)*
 Collecting is live for everyone (Done). `docs/voice-lines.md` step 5 is the
 report; don't build it until the founder has used it for about two weeks and
@@ -915,6 +909,11 @@ screen 2.
 **Website brand copy deployed** *(2026-11-29, 8871d66 and 7f07e4f, live at version-2-4afa1.web.app)*
 The copy review's site changes, Meals taken off, and a "Get help" row
 (jonny@neuro-nudge.net) on the support page. The live pages match the repo.
+
+**Deleting a session rated 3 gives back all 3 XP** *(2026-11-29, 204c5d8, live OTA iOS 01a22a84-9f47-7691, Android 01a22a84-9f47-7c17; not checked on screen)*
+A rated log stored at most 2 points while a 3 earned 3. New logs store what they
+earned; `earnedXp` (`services/progress.ts`) reads logs since 2026-10-12 right, on
+delete and on the day's page. XP already left behind by past deletes stays.
 
 **What the voice says: collecting** *(2026-11-29, 199f09c and cb2eae7, live OTA iOS 01a22a81-6f7a-75ec, Android 01a22a81-6f7a-7620)*
 An optional row on the start sheet, "Not today. It won this one.", the rating
