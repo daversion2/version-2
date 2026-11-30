@@ -160,8 +160,6 @@ const LINES = declareCopy({
   'receipts.headline.none': 'No hard days yet this month.',
   'receipts.headline.one': '1 day you didn’t feel like it.',
   'receipts.headline.many': '{n} days you didn’t feel like it.',
-  'receipts.sub.one': 'You went anyway.',
-  'receipts.sub.many': 'You went anyway, every one.',
   'receipts.early.headline': 'Not enough to go on yet.',
   'receipts.early.none': 'Rate {min} sessions and this starts keeping your receipts.',
   'receipts.early.one': '1 session rated so far. A few more and this starts keeping your receipts.',
@@ -425,7 +423,6 @@ export const buildReceipts = (
         : hardDays === 1
           ? line('receipts.headline.one')
           : line('receipts.headline.many', { n: hardDays }),
-    sub: hardDays === 0 ? undefined : line(hardDays === 1 ? 'receipts.sub.one' : 'receipts.sub.many'),
     findings: buildFindings(sessions, today, voiceName),
   };
 };

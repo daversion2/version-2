@@ -19,6 +19,7 @@ import { showConfirm } from '../../../../utils/alert';
 import { useAvoidance } from './AvoidanceContext';
 import { avs, AVOIDANCE_ACCENT, levelLabel } from './components/avoidanceStyle';
 import { Copy } from '../../../../components/common/Copy';
+import { useVoice } from '../../../../hooks/useVoice';
 import { useCopy } from '../../../../context/CopyContext';
 
 type Props = NativeStackScreenProps<AvoidanceStackParamList, 'AvoidanceCleared'>;
@@ -31,6 +32,7 @@ const OUTCOME_ORDER: Outcome[] = ['easier', 'as_expected', 'harder'];
  */
 export const AvoidanceClearedScreen: React.FC<Props> = () => {
   const t = useCopy();
+  const voice = useVoice();
   const { tasks, today, deleteTask } = useAvoidance();
   const dread = useMemo(() => dreadVsReality(tasks), [tasks]);
   const stats = useMemo(() => clearedStats(tasks), [tasks]);
@@ -47,9 +49,9 @@ export const AvoidanceClearedScreen: React.FC<Props> = () => {
   const subtitle = (task: AvoidanceTask): string => {
     const o = outcome(task.forecast, task.resistance);
     const how = o
-      ? `${levelLabel(task.forecast)} → ${levelLabel(task.resistance)}`
+      ? `${levelLabel(task.forecast, voice)} → ${levelLabel(task.resistance, voice)}`
       : task.resistance
-        ? levelLabel(task.resistance)
+        ? levelLabel(task.resistance, voice)
         : t('avoidance.cleared.notRated', 'Not rated');
     return `${how} · ${describeAvoided(daysAvoided(task, today)).replace('Avoided for', 'avoided')}`;
   };

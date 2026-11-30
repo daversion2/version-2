@@ -1,6 +1,5 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { BorderRadius, Colors, Spacing, TextStyles } from '../../constants/theme';
 import { useCopy } from '../../context/CopyContext';
 import { KEEP_GOING_WORDS, START_WORDS, VOICE_NAMES, Words } from '../../data/voicePresets';
@@ -11,13 +10,6 @@ import { CUSTOM, VOICE_NAME_MAX, VOICE_WORD_MAX, VoiceDraft, WordsDraft } from '
 // (docs/voice-and-receipts.md). They edit a VoiceDraft; services/voice.ts
 // decides what it means and whether it's complete.
 // =============================================================================
-
-/** One placeholder for every voice until the drawings exist (spec, open question 1). */
-export const VoiceIcon: React.FC<{ size?: number }> = ({ size = 48 }) => (
-  <View style={[styles.icon, { width: size, height: size, borderRadius: size / 2 }]}>
-    <Ionicons name="chatbubble-ellipses-outline" size={size * 0.55} color={Colors.white} />
-  </View>
-);
 
 const Radio: React.FC<{ on: boolean }> = ({ on }) => (
   <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>
@@ -160,13 +152,12 @@ export const WordsPreview: React.FC<{ title: string; kicker?: string; words: rea
   </View>
 );
 
-/** The voice: icon and name. */
+/** The voice's name. */
 /** `card` = a white panel, for a grey page. */
 export const VoiceBadge: React.FC<{ name: string; card?: boolean }> = ({ name, card }) => {
   const t = useCopy();
   return (
     <View style={[styles.badge, card && styles.badgeCard]}>
-      <VoiceIcon />
       <View style={styles.badgeText}>
         <Text style={styles.badgeLabel}>{t('voice.badge', 'Your voice')}</Text>
         <Text style={styles.badgeName}>{name}</Text>
@@ -176,7 +167,6 @@ export const VoiceBadge: React.FC<{ name: string; card?: boolean }> = ({ name, c
 };
 
 const styles = StyleSheet.create({
-  icon: { backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
   options: { gap: Spacing.sm },
   option: {
     flexDirection: 'row',
@@ -255,15 +245,12 @@ const styles = StyleSheet.create({
   previewNumber: { ...TextStyles.headline, width: 18, textAlign: 'center', color: Colors.primary },
   previewWord: { ...TextStyles.subhead, flex: 1, color: Colors.dark },
   badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 14,
+    padding: Spacing.md,
     borderRadius: BorderRadius.lg,
     backgroundColor: Colors.lightGray,
   },
   badgeCard: { backgroundColor: Colors.cardBg },
-  badgeText: { flex: 1, gap: 2 },
+  badgeText: { gap: 2 },
   badgeLabel: { ...TextStyles.footnote, color: Colors.gray },
   badgeName: { ...TextStyles.title3, fontWeight: '700', color: Colors.dark },
 });

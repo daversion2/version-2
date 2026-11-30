@@ -236,7 +236,7 @@ Steps 1–5. Where it differs from the spec, or had to choose:
 - **"After each session, two taps"** became "Each session, two taps": a session
   started in the app asks the start question as you start.
 - **Hot & Cold** asks the same start question, so it uses the start words too.
-  Avoidance keeps its own (it compares a forecast with how it went).
+  So does Avoidance, for the forecast and the rating (founder, 2026-11-29).
 - **Notifications toggle: not built.** No notification names the voice in app
   code, so a switch would do nothing. They never use the custom name.
 - **"The pull" in live copy:** the comeback pop-up swaps in the name when its
@@ -246,8 +246,6 @@ Steps 1–5. Where it differs from the spec, or had to choose:
   day uses only sessions rated live. "Day after a skip" became "back after two
   or more days with nothing rated": skips are stored per week, not per day.
 - **Receipts** also count Hot & Cold and cleared Avoidance ratings. Meals don't.
-- **Placeholder icon**, no moods. **Headline's second line** kept; it's editable
-  (Admin → All wording, `receipts.sub.many`). **Existing users:** Settings only.
 - **"Not this week"** is kept on the phone for 7 days.
 
 Step 6, "Turned it up" (`services/turnedUp.ts`, part of the `receipts` switch):
@@ -262,3 +260,8 @@ Step 6, "Turned it up" (`services/turnedUp.ts`, part of the `receipts` switch):
 - **Goals** are today's, since past goals aren't stored.
 - Six chips at most, one per thing, newest first. Shown in the normal and
   comfortable states when there's at least one.
+
+The open questions, answered by the founder (2026-11-29): **no icon** for the
+voice; **the headline's second line is gone** ("You went anyway, every one.");
+**existing users get a one-time card on Today** (`VoiceInviteCard`, gone once
+opened, closed or a voice is saved); Avoidance uses the chosen words.

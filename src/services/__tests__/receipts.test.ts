@@ -101,13 +101,13 @@ describe('states', () => {
     const r = build([...run(10, 3), s(ago(0), 2)]);
     expect(r.state).toBe('month');
     expect(r.headline).toBe('10 days you didn’t feel like it.');
-    expect(r.sub).toBe('You went anyway, every one.');
+    expect(r.sub).toBeUndefined();
   });
 
   it('reads right with one hard day, and with none', () => {
     const old = Array.from({ length: 10 }, (_, i) => s(`2026-10-${10 + i}`, 3));
     expect(build([...old, s('2026-11-02', 2)]).headline).toBe('1 day you didn’t feel like it.');
-    expect(build(old)).toMatchObject({ headline: 'No hard days yet this month.', sub: undefined });
+    expect(build(old).headline).toBe('No hard days yet this month.');
   });
 
   it('counts hard starts this month and last, across a year end', () => {

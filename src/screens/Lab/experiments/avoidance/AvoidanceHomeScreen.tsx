@@ -21,6 +21,7 @@ import { useAvoidance } from './AvoidanceContext';
 import { ForecastChips, RateSheet, TaskSheet } from './components/AvoidanceSheets';
 import { avs, AVOIDANCE_ACCENT, AVOIDANCE_TINT, levelLabel } from './components/avoidanceStyle';
 import { Copy } from '../../../../components/common/Copy';
+import { useVoice } from '../../../../hooks/useVoice';
 import { useCopy } from '../../../../context/CopyContext';
 
 type Props = NativeStackScreenProps<AvoidanceStackParamList, 'AvoidanceHome'>;
@@ -34,6 +35,7 @@ export const AvoidanceHomeScreen: React.FC<Props> = ({ navigation }) => {
   const { loading, loadError, reload, today, prefs, tasks, addTask, clearTask, oldToImport, importOld, importing, closeApp } =
     useAvoidance();
   const t = useCopy();
+  const voice = useVoice();
   const [text, setText] = useState('');
   const [example] = useState(() => ADD_EXAMPLES[Math.floor(Math.random() * ADD_EXAMPLES.length)]);
   const [passed, setPassed] = useState<string[]>([]);
@@ -100,8 +102,8 @@ export const AvoidanceHomeScreen: React.FC<Props> = ({ navigation }) => {
       o
         ? t('avoidance.home.rated', '{outcome}. You expected “{expected}”; it was “{actual}”.', {
             outcome: OUTCOME_LABEL[o],
-            expected: levelLabel(cleared.forecast) ?? '',
-            actual: levelLabel(cleared.resistance) ?? '',
+            expected: levelLabel(cleared.forecast, voice) ?? '',
+            actual: levelLabel(cleared.resistance, voice) ?? '',
           })
         : t('avoidance.home.cleared', 'Cleared. Noted.')
     );
@@ -161,7 +163,7 @@ export const AvoidanceHomeScreen: React.FC<Props> = ({ navigation }) => {
             <Text style={avs.big}>{rep.text}</Text>
             <Text style={avs.muted}>
               {describeAvoided(daysAvoided(rep, today))}
-              {rep.forecast ? t('avoidance.home.youExpect', ' · You expect: {level}', { level: levelLabel(rep.forecast) ?? '' }) : ''}
+              {rep.forecast ? t('avoidance.home.youExpect', ' · You expect: {level}', { level: levelLabel(rep.forecast, voice) ?? '' }) : ''}
             </Text>
             <TouchableOpacity style={[avs.primaryBtn, styles.repBtn]} onPress={() => setRating(rep)}>
               <Copy id="avoidance.home.didIt" style={avs.primaryBtnText}>Did it</Copy>

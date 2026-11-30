@@ -57,7 +57,8 @@ import { RuleModal } from '../../components/common/RuleModal';
 import { PushOptInModal } from '../../components/common/PushOptInModal';
 import { registerForPushNotifications } from '../../services/notifications';
 import { useVoice } from '../../hooks/useVoice';
-import { wordFor } from '../../services/voice';
+import { shouldInviteVoice, VOICE_INVITE, wordFor } from '../../services/voice';
+import { VoiceInviteCard } from '../../components/voice/VoiceInviteCard';
 import { appRatedDays, keepGoingEcho, mealsDayEcho, overrideEcho, pairEcho } from '../../services/overrideEcho';
 import { buildCheckinInput, CheckinMode, CheckinRating, checkinModeFor } from '../../services/checkinRating';
 import { LogToast, LogToastContent } from '../../components/home/LogToast';
@@ -175,6 +176,16 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const t = useCopy();
   // The user's own words for the ratings (Lab switch `voice`), or null.
   const voice = useVoice();
+  // The one-time invite to pick them. Closed here at once; the profile follows.
+  const [inviteClosed, setInviteClosed] = useState(false);
+  const voiceInvite = !!voice && !inviteClosed && shouldInviteVoice(userProfile);
+  const closeVoiceInvite = () => {
+    setInviteClosed(true);
+    if (!user) return;
+    markScreenIntroSeen(user.uid, VOICE_INVITE)
+      .then(() => refreshProfile())
+      .catch((e) => console.warn('Voice invite: could not save', e));
+  };
 
   // Last week's shortfalls, if any are still unanswered. See services/skipLogic.ts.
   const [skipReview, setSkipReview] = useState<PendingSkipReview | null>(null);
@@ -1059,7 +1070,22 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             else navigation.navigate('AppPage', { appId });
           }}
           onInfo={intro.reopen}
-          top={<RuleBanner rule={ruleBannerRule} onDismiss={dismissRuleBanner} />}
+          top={
+            <>
+              <RuleBanner rule={ruleBannerRule} onDismiss={dismissRuleBanner} />
+              {voiceInvite ? (
+                <VoiceInviteCard
+                  onOpen={() => {
+                    closeVoiceInvite();
+                    navigation.dispatch(
+                      CommonActions.navigate({ name: 'Settings', params: { screen: 'YourVoice', initial: false } })
+                    );
+                  }}
+                  onClose={closeVoiceInvite}
+                />
+              ) : null}
+            </>
+          }
           xp={xp}
           plan={planLine}
           hiddenApps={hiddenApps}

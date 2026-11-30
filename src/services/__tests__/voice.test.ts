@@ -10,6 +10,8 @@ import {
   resolveVoice,
   saveVoice,
   sentenceStart,
+  shouldInviteVoice,
+  VOICE_INVITE,
   VOICE_NAME_MAX,
   voiceFromDraft,
   withVoiceName,
@@ -109,6 +111,19 @@ describe('drafts', () => {
     const d = draftFromVoice({ name: 'Dave', start: ['x', 'y', 'z'], keepGoing: ['q', 'r', 's'] });
     const back = voiceFromDraft(resetDraftPart(d, 'start'));
     expect(back).toEqual({ name: 'Dave', start: DEFAULT_VOICE.start, keepGoing: ['q', 'r', 's'] });
+  });
+});
+
+describe('shouldInviteVoice', () => {
+  it('invites an account that has not picked, once', () => {
+    expect(shouldInviteVoice({})).toBe(true);
+    expect(shouldInviteVoice({ seen_intros: { progress: true } })).toBe(true);
+    expect(shouldInviteVoice({ seen_intros: { [VOICE_INVITE]: true } })).toBe(false);
+    expect(shouldInviteVoice({ voice: DEFAULT_VOICE })).toBe(false);
+  });
+
+  it('waits for the profile', () => {
+    expect(shouldInviteVoice(null)).toBe(false);
   });
 });
 

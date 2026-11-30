@@ -119,6 +119,15 @@ export const isDraftComplete = (draft: VoiceDraft, part?: VoicePart): boolean =>
   return part ? ok[part] : ok.name && ok.start && ok.keepGoing;
 };
 
+// --- The invite ----------------------------------------------------------------
+
+/** Its key in User.seen_intros. */
+export const VOICE_INVITE = 'voice_invite';
+
+/** Today's one-time invite: for an account that hasn't picked, and hasn't opened or closed it. */
+export const shouldInviteVoice = (profile: Pick<User, 'voice' | 'seen_intros'> | null | undefined): boolean =>
+  !!profile && !profile.voice && !profile.seen_intros?.[VOICE_INVITE];
+
 // --- Saving ------------------------------------------------------------------
 
 /** Call refreshProfile afterwards so every screen shows the new words. */

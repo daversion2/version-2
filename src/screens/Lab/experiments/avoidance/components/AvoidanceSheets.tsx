@@ -10,6 +10,7 @@ import { showConfirm } from '../../../../../utils/alert';
 import { useAvoidance } from '../AvoidanceContext';
 import { avs, levelLabel } from './avoidanceStyle';
 import { Copy } from '../../../../../components/common/Copy';
+import { useVoice } from '../../../../../hooks/useVoice';
 import { useCopy } from '../../../../../context/CopyContext';
 
 /**
@@ -23,8 +24,9 @@ export const RateSheet: React.FC<{
   onRate: (task: AvoidanceTask, resistance?: Level) => void;
 }> = ({ task, onClose, onRate }) => {
   const t = useCopy();
+  const voice = useVoice();
   if (!task) return null;
-  const expected = levelLabel(task.forecast);
+  const expected = levelLabel(task.forecast, voice);
   return (
     <BottomSheet visible onClose={onClose} title={t('avoidance.rate.title', 'How hard was it to start?')}>
       <View style={styles.body}>
@@ -43,10 +45,10 @@ export const RateSheet: React.FC<{
               style={styles.level}
               onPress={() => onRate(task, level.value)}
               accessibilityRole="button"
-              accessibilityLabel={`${level.label}. Saves it.`}
+              accessibilityLabel={`${levelLabel(level.value, voice)}. Saves it.`}
             >
-              <Text style={styles.levelLabel}>{level.label}</Text>
-              <Text style={avs.muted}>{level.sublabel}</Text>
+              <Text style={styles.levelLabel}>{levelLabel(level.value, voice)}</Text>
+              {voice ? null : <Text style={avs.muted}>{level.sublabel}</Text>}
             </TouchableOpacity>
           ))}
         </View>
@@ -63,22 +65,25 @@ export const ForecastChips: React.FC<{
   value?: Level;
   onPick: (level: Level) => void;
   disabled?: boolean;
-}> = ({ value, onPick, disabled }) => (
-  <View style={avs.chipRow}>
-    {RESISTANCE_LEVELS.map((level) => (
-      <TouchableOpacity
-        key={level.value}
-        style={[avs.chip, value === level.value && avs.chipOn, disabled && styles.dim]}
-        onPress={() => onPick(level.value)}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityState={{ selected: value === level.value }}
-      >
-        <Text style={avs.chipText}>{level.label}</Text>
-      </TouchableOpacity>
-    ))}
-  </View>
-);
+}> = ({ value, onPick, disabled }) => {
+  const voice = useVoice();
+  return (
+    <View style={avs.chipRow}>
+      {RESISTANCE_LEVELS.map((level) => (
+        <TouchableOpacity
+          key={level.value}
+          style={[avs.chip, value === level.value && avs.chipOn, disabled && styles.dim]}
+          onPress={() => onPick(level.value)}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityState={{ selected: value === level.value }}
+        >
+          <Text style={avs.chipText}>{levelLabel(level.value, voice)}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+};
 
 /**
  * Tap a task in the list: do it now, rename it, change what you expect, or

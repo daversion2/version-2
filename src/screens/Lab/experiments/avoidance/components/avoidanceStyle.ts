@@ -2,14 +2,17 @@ import { StyleSheet } from 'react-native';
 import { BorderRadius, Colors, Fonts, FontSizes, Spacing } from '../../../../../constants/theme';
 import { RESISTANCE_LEVELS } from '../../../../../constants/resistance';
 import { MINI_APPS } from '../../../../../services/miniApps';
+import { wordFor } from '../../../../../services/voice';
+import type { UserVoice } from '../../../../../types';
 import type { Level } from '../../../../../types/avoidance';
 
 /** The one colour Avoidance Training overrides (its manifest accent). */
 export const AVOIDANCE_ACCENT = MINI_APPS.avoidance.accent;
 export const AVOIDANCE_TINT = AVOIDANCE_ACCENT + '14';
 
-/** A rating as words: "Easy today", "Took everything I had". */
-export const levelLabel = (level?: Level): string | undefined =>
+/** A rating, or a forecast, as words: "Easy today", or the user's own start words from useVoice. */
+export const levelLabel = (level?: Level, voice?: UserVoice | null): string | undefined =>
+  wordFor(voice?.start ?? [], level) ??
   RESISTANCE_LEVELS.find((l) => l.value === level)?.label;
 
 /** Shared bits of the look: the Meals/Meditate light theme, one accent. */
