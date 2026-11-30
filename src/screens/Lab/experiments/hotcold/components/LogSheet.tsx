@@ -24,7 +24,8 @@ import {
 import { addDays } from '../../../../../services/habitSchedule';
 import { showConfirm } from '../../../../../utils/alert';
 import { useHotCold } from '../HotColdContext';
-import { hcs, KIND_COLOR } from './hotcoldStyle';
+import { hcs, KIND_COLOR, ratingLabel } from './hotcoldStyle';
+import { useVoice } from '../../../../../hooks/useVoice';
 import { useCopy } from '../../../../../context/CopyContext';
 import { Copy } from '../../../../../components/common/Copy';
 
@@ -48,6 +49,7 @@ export const LogSheet: React.FC<{
   onSaved?: (note: string) => void;
 }> = ({ target, onClose, onSaved }) => {
   const t = useCopy();
+  const voice = useVoice();
   const { prefs, sessions, today, saveSession, deleteSession, newId, clearUnlogged } = useHotCold();
   const unit = prefs.unit;
 
@@ -181,10 +183,10 @@ export const LogSheet: React.FC<{
                 style={[styles.level, chosen && { borderColor: color, backgroundColor: color + '14' }]}
                 onPress={() => save(level.value)}
                 accessibilityRole="button"
-                accessibilityLabel={`${level.label}. Saves the session.`}
+                accessibilityLabel={`${ratingLabel(level.value, voice)}. Saves the session.`}
               >
-                <Text style={styles.levelLabel}>{level.label}</Text>
-                <Text style={hcs.muted}>{level.sublabel}</Text>
+                <Text style={styles.levelLabel}>{ratingLabel(level.value, voice)}</Text>
+                {voice ? null : <Text style={hcs.muted}>{level.sublabel}</Text>}
               </TouchableOpacity>
             );
           })}

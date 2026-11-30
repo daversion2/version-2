@@ -56,6 +56,8 @@ import { ReflectionGrade } from '../../types';
 import { RuleModal } from '../../components/common/RuleModal';
 import { PushOptInModal } from '../../components/common/PushOptInModal';
 import { registerForPushNotifications } from '../../services/notifications';
+import { useVoice } from '../../hooks/useVoice';
+import { wordFor } from '../../services/voice';
 import { appRatedDays, keepGoingEcho, mealsDayEcho, overrideEcho, pairEcho } from '../../services/overrideEcho';
 import { buildCheckinInput, CheckinMode, CheckinRating, checkinModeFor } from '../../services/checkinRating';
 import { LogToast, LogToastContent } from '../../components/home/LogToast';
@@ -171,6 +173,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   // Root routes (Apps) sit above the tabs.
   const rootNav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const t = useCopy();
+  // The user's own words for the ratings (Lab switch `voice`), or null.
+  const voice = useVoice();
 
   // Last week's shortfalls, if any are still unanswered. See services/skipLogic.ts.
   const [skipReview, setSkipReview] = useState<PendingSkipReview | null>(null);
@@ -805,13 +809,17 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       if (!needsPointsIntro && !milestoneLabel) {
         const level =
           typeof input.resistance === 'number'
-            ? t('today.toast.start', 'Started {level}', { level: input.resistance })
+            ? voice
+              ? t('today.toast.startVoice', 'Start: {word}', { word: wordFor(voice.start, input.resistance) ?? input.resistance })
+              : t('today.toast.start', 'Started {level}', { level: input.resistance })
             : typeof input.day_rating === 'number'
               ? t('today.toast.mealsDay', 'Rated {level}', { level: input.day_rating })
               : undefined;
         const keepGoing =
           typeof input.keep_going === 'number'
-            ? t('today.toast.keepGoing', 'Stayed with it {level}', { level: input.keep_going })
+            ? voice
+              ? t('today.toast.keepGoingVoice', 'Keep going: {word}', { word: wordFor(voice.keepGoing, input.keep_going) ?? input.keep_going })
+              : t('today.toast.keepGoing', 'Stayed with it {level}', { level: input.keep_going })
             : undefined;
         const amounts = APP_TRACKING[appId]
           .filter((f) => isNumericField(f) && typeof input.metrics?.[f.key] === 'number')

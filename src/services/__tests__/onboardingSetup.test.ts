@@ -5,6 +5,7 @@ import {
   FALLBACK_REMINDER_TIME,
   ONBOARDING_BEATS,
   beatAllowsSkip,
+  onboardingBeats,
   buildHabitCreationPayload,
   clampAmount,
   defaultDaysForTarget,
@@ -48,6 +49,19 @@ describe('ONBOARDING_BEATS', () => {
 
   it('gives every beat a forward label', () => {
     ONBOARDING_BEATS.forEach((beat) => expect(beat.cta.trim().length).toBeGreaterThan(0));
+  });
+});
+
+describe('onboardingBeats', () => {
+  it('is the standard flow unless Your voice is on', () => {
+    expect(onboardingBeats(false)).toBe(ONBOARDING_BEATS);
+    expect(onboardingBeats(true).map((b) => b.key)).toEqual([
+      'voiceWhat', 'twice', 'practice', 'voiceChoose', 'voiceName', 'voiceStart', 'voiceKeep', 'voiceSet', 'apps', 'goals', 'reminder',
+    ]);
+  });
+
+  it('offers the skip only on the first screen', () => {
+    expect(onboardingBeats(true).filter((b) => beatAllowsSkip(b.key)).map((b) => b.key)).toEqual(['voiceWhat']);
   });
 });
 

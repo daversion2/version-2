@@ -59,7 +59,22 @@ export const needsOnboarding = (
   return !profile.created_at;
 };
 
-export type OnboardingBeatKey = 'intro' | 'why' | 'twice' | 'practice' | 'ratings' | 'apps' | 'goals' | 'reminder';
+export type OnboardingBeatKey =
+  | 'intro'
+  | 'why'
+  | 'twice'
+  | 'practice'
+  | 'ratings'
+  | 'apps'
+  | 'goals'
+  | 'reminder'
+  // Your voice (Lab switch `voice`)
+  | 'voiceWhat'
+  | 'voiceChoose'
+  | 'voiceName'
+  | 'voiceStart'
+  | 'voiceKeep'
+  | 'voiceSet';
 
 export interface OnboardingBeat {
   key: OnboardingBeatKey;
@@ -79,10 +94,28 @@ export const ONBOARDING_BEATS: OnboardingBeat[] = [
 ];
 
 /**
+ * With Your voice on (docs/voice-and-receipts.md): its first screen says what
+ * the app is in place of intro and why, and the choosing screens stand in for
+ * ratings, which they show filled in. The rest of the flow is unchanged.
+ */
+export const VOICE_ONBOARDING_BEATS: OnboardingBeat[] = [
+  { key: 'voiceWhat', cta: 'When you use it →' },
+  ...ONBOARDING_BEATS.filter((b) => b.key === 'twice' || b.key === 'practice'),
+  { key: 'voiceChoose', cta: 'Let’s do it' },
+  { key: 'voiceName', cta: 'Next' },
+  { key: 'voiceStart', cta: 'Next' },
+  { key: 'voiceKeep', cta: 'Done' },
+  { key: 'voiceSet', cta: 'Looks good' },
+  ...ONBOARDING_BEATS.filter((b) => b.key === 'apps' || b.key === 'goals' || b.key === 'reminder'),
+];
+
+export const onboardingBeats = (voice: boolean): OnboardingBeat[] => (voice ? VOICE_ONBOARDING_BEATS : ONBOARDING_BEATS);
+
+/**
  * Which beats offer "just take me to the app": only the first (the intro), before anything
  * has been chosen. Skipping saves the default setup, so Today still has goals.
  */
-export const beatAllowsSkip = (key: OnboardingBeatKey): boolean => key === 'intro';
+export const beatAllowsSkip = (key: OnboardingBeatKey): boolean => key === 'intro' || key === 'voiceWhat';
 
 /**
  * The habit setup written on completion. Seeded whole from the chosen habit's

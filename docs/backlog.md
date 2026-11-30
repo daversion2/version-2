@@ -610,12 +610,12 @@ users when profiles went owner-only.
 
 ## Features
 
-**Your voice + your receipts (Lab)** *(added 2026-11-30)*
-Spec: `docs/voice-and-receipts.md`. Users name the voice that says "skip it"
-and pick their own words for the start and keep-going ratings (approved preset
-lists are in the spec), set in onboarding and Settings; a Progress card then
-reports effort in those words. Build in the Lab first, in the spec's order.
-Mockups linked from the spec.
+**Your voice + your receipts: try them in the Lab** *(added 2026-11-30; built 2026-11-29)*
+Spec and what got built: `docs/voice-and-receipts.md`. Admin → Lab switches
+**Your voice** and **Your receipts**. Not checked on screen (ask before
+`ui-verify`). Founder to decide: the icon, the headline's second line, a Today
+invite for existing users, and whether Avoidance uses the words. Then step 6,
+"Turned it up".
 
 **Pods: a partner or small accountability group** *(added 2026-11-27)*
 2–5 people see that each other showed up today and how hard it was (friction

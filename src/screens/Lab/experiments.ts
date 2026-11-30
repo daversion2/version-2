@@ -112,6 +112,19 @@ export const LAB_EXPERIMENTS = [
     title: 'Pods',
     description: 'A partner or a group of up to 5: see each other show up, and how hard it was. Adds a Pod card to Today.',
   },
+  // Your voice + your receipts (2026-11-30, docs/voice-and-receipts.md). Two
+  // switches, so either can be tried alone. Voice saves to User.voice.
+  {
+    id: 'voice',
+    title: 'Your voice',
+    description:
+      'Name the voice that says skip it and pick your own words for the ratings, in Settings, Your voice. Replay intro shows the onboarding version.',
+  },
+  {
+    id: 'receipts',
+    title: 'Your receipts',
+    description: 'A month of effort at the top of Progress, in place of the friction chart.',
+  },
   // Hot & Cold and Avoidance Training left the Lab on 2026-11-20: they open from
   // Apps (screens/Apps/, data/appCatalog.ts). Open to everyone, and addable to
   // Today, since 2026-11-20. Their ids stay retired: never reuse.

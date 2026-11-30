@@ -243,6 +243,8 @@ export type WorksheetsStackParamList = {
 export type SettingsStackParamList = {
   SettingsScreen: undefined;
   EditProfile: undefined;
+  /** Lab switch `voice` (screens/Settings/YourVoiceScreen). */
+  YourVoice: undefined;
   /**
    * The admin area, nested here rather than occupying a fifth tab. Admin is a
    * maintenance destination, not a daily one, and a tab that exists for one

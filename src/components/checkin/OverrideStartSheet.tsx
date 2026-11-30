@@ -2,8 +2,10 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Spacing, TextStyles } from '../../constants/theme';
-import { START_LEVELS } from '../../constants/resistance';
+import { ResistanceLevel, START_LEVELS } from '../../constants/resistance';
 import { useCopy } from '../../context/CopyContext';
+import { useVoice } from '../../hooks/useVoice';
+import { wordFor } from '../../services/voice';
 import { OverrideInfoButton } from '../home/OverrideInfoButton';
 
 // =============================================================================
@@ -30,6 +32,11 @@ interface Props {
 export const OverrideStartSheet: React.FC<Props> = ({ visible, appName, accent, onPick, onCancel }) => {
   const t = useCopy();
   const insets = useSafeAreaInsets();
+  // The user's own words (Lab switch `voice`): no sublabel of ours under their word.
+  const voice = useVoice();
+  const label = (level: ResistanceLevel) =>
+    wordFor(voice?.start ?? [], level.value) ?? t(`start.level.${level.value}.label`, level.label);
+  const sub = (level: ResistanceLevel) => (voice ? null : t(`start.level.${level.value}.sub`, level.sublabel));
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
       <View style={styles.backdrop}>
@@ -58,15 +65,12 @@ export const OverrideStartSheet: React.FC<Props> = ({ visible, appName, accent, 
                 onPress={() => onPick(level.value)}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={`${level.value}, ${t(`start.level.${level.value}.label`, level.label)}. ${t(
-                  `start.level.${level.value}.sub`,
-                  level.sublabel
-                )}. Starts.`}
+                accessibilityLabel={`${level.value}, ${[label(level), sub(level)].filter(Boolean).join('. ')}. Starts.`}
               >
                 <Text style={[styles.number, { color: accent }]}>{level.value}</Text>
                 <View style={styles.levelText}>
-                  <Text style={styles.label}>{t(`start.level.${level.value}.label`, level.label)}</Text>
-                  <Text style={styles.sub}>{t(`start.level.${level.value}.sub`, level.sublabel)}</Text>
+                  <Text style={styles.label}>{label(level)}</Text>
+                  {sub(level) ? <Text style={styles.sub}>{sub(level)}</Text> : null}
                 </View>
                 <Text style={[styles.go, { color: accent }]}>{t('start.override.go', 'Start')} ›</Text>
               </TouchableOpacity>

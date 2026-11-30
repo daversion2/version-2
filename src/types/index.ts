@@ -26,6 +26,18 @@ export interface Mantra {
   created_at: string;
 }
 
+/**
+ * The user's name for the voice that says "skip it", and their words for the
+ * two 1–2–3 ratings (docs/voice-and-receipts.md, services/voice.ts). Absent =
+ * the defaults. Only ever shown to its owner: never in a pod or a notification.
+ */
+export interface UserVoice {
+  /** Preset text or their own, 24 characters at most. */
+  name: string;
+  start: [string, string, string];
+  keepGoing: [string, string, string];
+}
+
 export interface User {
   id: string;
   email: string;
@@ -119,6 +131,8 @@ export interface User {
   // App setup (services/appSetup.ts), from onboarding or the goals sheet.
   /** Apps switched off: not on Today, not in the weekly review. Never all three. */
   hidden_apps?: string[];
+  /** Your voice (Lab switch `voice`). */
+  voice?: UserVoice;
   // Pods (docs/pods.md). pod_id is written only by the pod Cloud Functions
   // (firestore.rules blocks the owner); first_name and pod_muted are the app's.
   pod_id?: string;

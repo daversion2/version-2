@@ -59,6 +59,16 @@ export const ThermalColors = {
   heat: '#D9531E',
 };
 
+// Your receipts' wall (components/progress/ReceiptsCard): a day's hardest
+// rating, darker = harder. The text colours sit on those fills.
+export const EffortColors = {
+  1: '#D3E6E9',
+  2: '#7FB3BC',
+  3: '#217180',
+  onLight: '#174F59',
+  onDark: '#FFFFFF',
+};
+
 // The milestone celebration (components/habits/HabitCelebrationModal): the
 // ring sweeps teal → bright teal → amber, then the streak dots fill orange.
 // Six-digit hex only: the ring blends between them channel by channel.

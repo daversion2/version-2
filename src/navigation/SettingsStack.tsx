@@ -27,5 +27,11 @@ export const SettingsStack: React.FC = () => (
       component={EditProfileScreen}
       options={{ title: 'Edit Profile' }}
     />
+    {/* Lab switch `voice`: loaded on first open, so nobody else runs it. */}
+    <Stack.Screen
+      name="YourVoice"
+      getComponent={() => require('../screens/Settings/YourVoiceScreen').YourVoiceScreen}
+      options={{ title: 'Your voice' }}
+    />
   </Stack.Navigator>
 );

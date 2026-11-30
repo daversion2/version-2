@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { CommonActions, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
@@ -33,6 +33,15 @@ import { ListGroup, ListRow } from '../../components/common/ListGroup';
 import { TopScrim } from '../../components/common/TopScrim';
 import { MiniBars } from '../../components/common/MiniBars';
 import { SegmentedControl } from '../../components/common/SegmentedControl';
+import { ReceiptsCard } from '../../components/progress/ReceiptsCard';
+import { AppGoalsSheet } from '../../components/appSetup/AppGoalsSheet';
+import { useLab } from '../../hooks/useLab';
+import { useVoice } from '../../hooks/useVoice';
+import { START_LEVELS } from '../../constants/resistance';
+import { buildReceipts, OfferId, ratedSessions, RatedSession } from '../../services/receipts';
+import { DEFAULT_VOICE } from '../../services/voice';
+import { listHotColdSessions } from '../../services/labHotCold';
+import { listAvoidanceTasks } from '../../services/labAvoidance';
 import { FrictionCard } from '../../components/progress/FrictionCard';
 import { PhaseHighlightCard } from '../../components/progress/PhaseHighlightCard';
 import { APP_TITLES } from '../../components/homeRedesign/TodayView';
@@ -68,6 +77,11 @@ export const ProgressRedesignScreen: React.FC = () => {
   const [friction, setFriction] = useState<FrictionOverview | null>(null);
   const [logs, setLogs] = useState<CompletionLog[]>([]);
   const [sessionDays, setSessionDays] = useState<Map<string, DayAppSessions>>(new Map());
+  // Your receipts (Lab): in place of the friction chart, with its own two reads.
+  const receiptsOn = useLab('receipts');
+  const voice = useVoice();
+  const [receiptSessions, setReceiptSessions] = useState<RatedSession[] | null>(null);
+  const [goalsOpen, setGoalsOpen] = useState(false);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -83,9 +97,16 @@ export const ProgressRedesignScreen: React.FC = () => {
     inFlight.current = true;
     const version = getProgressVersion();
     try {
-      const [appData, allLogs] = await Promise.all([
+      const [appData, allLogs, hotCold, avoidance] = await Promise.all([
         loadHomeAppData(user.uid, { mealsDays: historyDays('sixMonths') }),
         getCompletionLogs(user.uid),
+        // A failed read here costs those sessions on the card, not the screen.
+        receiptsOn
+          ? listHotColdSessions(user.uid).catch((e) => (console.warn('Receipts: no Hot & Cold', e), []))
+          : [],
+        receiptsOn
+          ? listAvoidanceTasks(user.uid).catch((e) => (console.warn('Receipts: no Avoidance', e), []))
+          : [],
       ]);
       // One read of the check-ins serves the friction card and the calendar.
       const byDay = appSessionsByDay(appData, allLogs);
@@ -94,6 +115,7 @@ export const ProgressRedesignScreen: React.FC = () => {
       setLogs(allLogs);
       setSessionDays(byDay);
       setFriction(buildFrictionOverview(allLogs, getTodayString()));
+      setReceiptSessions(receiptsOn ? ratedSessions({ logs: allLogs, hotCold, avoidance }) : null);
       setError(false);
       stamp.current = { userId: user.uid, at: Date.now(), version };
     } catch (e) {
@@ -102,7 +124,12 @@ export const ProgressRedesignScreen: React.FC = () => {
     } finally {
       inFlight.current = false;
     }
-  }, [user]);
+  }, [user, receiptsOn]);
+
+  // Flipping the switch needs the other reads.
+  useEffect(() => {
+    stamp.current = null;
+  }, [receiptsOn]);
 
   useFocusEffect(
     useCallback(() => {
@@ -129,6 +156,29 @@ export const ProgressRedesignScreen: React.FC = () => {
     for (const d of showedUpDays(sessionDays.keys(), logs)) out[d] = { marked: true, dotColor: Colors.secondary };
     return out;
   }, [sessionDays, logs]);
+  // Standard words while Your voice is off, so the key matches the rating sheet.
+  const startWords = useMemo(() => voice?.start ?? START_LEVELS.map((l) => l.anchor), [voice]);
+  const receipts = useMemo(
+    () =>
+      receiptsOn && receiptSessions && apps
+        ? buildReceipts(receiptSessions, {
+            today: apps.today,
+            voiceName: voice?.name ?? DEFAULT_VOICE.name,
+            hardWord: startWords[2],
+            workoutsGoal: apps.workoutsGoal,
+          })
+        : null,
+    [receiptsOn, receiptSessions, apps, voice, startWords]
+  );
+  const onOffer = (id: OfferId) => {
+    if (id === 'goal') setGoalsOpen(true);
+    else navigation.dispatch(CommonActions.navigate({ name: id === 'sit' ? 'MeditateApp' : 'AvoidanceApp' }));
+  };
+  const closeGoals = () => {
+    setGoalsOpen(false);
+    load();
+  };
+
   const onDayPress = (day: DateData) => navigation.navigate('DayDetail', { date: day.dateString });
 
   return (
@@ -161,7 +211,17 @@ export const ProgressRedesignScreen: React.FC = () => {
           </View>
         ) : (
           <>
-            <FrictionCard overview={friction} bare />
+            {receipts && user ? (
+              <ReceiptsCard
+                receipts={receipts}
+                userId={user.uid}
+                today={apps.today}
+                words={startWords}
+                onOffer={onOffer}
+              />
+            ) : (
+              <FrictionCard overview={friction} bare />
+            )}
 
             <View style={styles.section}>
               <View style={styles.sectionHead}>
@@ -228,6 +288,7 @@ export const ProgressRedesignScreen: React.FC = () => {
         <ScreenIntro intro={intro} />
       </ScrollView>
       <TopScrim />
+      {receiptsOn ? <AppGoalsSheet visible={goalsOpen} mode="edit" onClose={closeGoals} /> : null}
     </View>
   );
 };

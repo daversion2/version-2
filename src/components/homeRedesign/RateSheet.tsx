@@ -16,6 +16,8 @@ import {
 import { formatMetricValue, stepMetric } from '../../services/lastMetrics';
 import { asksStart, CheckinMode, CheckinRating } from '../../services/checkinRating';
 import { useCopy } from '../../context/CopyContext';
+import { useVoice } from '../../hooks/useVoice';
+import { wordFor } from '../../services/voice';
 import { RatingExplainer } from '../home/RatingExplainer';
 import { OverrideInfoButton } from '../home/OverrideInfoButton';
 
@@ -70,6 +72,8 @@ export const RateSheet: React.FC<Props> = ({
   onCancel,
 }) => {
   const t = useCopy();
+  // The user's own words (Lab switch `voice`), or null for the standard ones.
+  const voice = useVoice();
   const insets = useSafeAreaInsets();
   const [values, setValues] = useState<Record<string, number>>(initialValues);
   const [step, setStep] = useState<Step>(firstStep(mode));
@@ -109,11 +113,14 @@ export const RateSheet: React.FC<Props> = ({
     }
   };
 
+  const startText = (level: ResistanceLevel): string =>
+    wordFor(voice?.start ?? [], level.value) ?? t(`today.rate.start.${level.value}`, level.anchor);
   const levelText = (level: ResistanceLevel): string =>
     step === 'override'
-      ? t(`today.rate.start.${level.value}`, level.anchor)
+      ? startText(level)
       : step === 'keepGoing'
-        ? t(`today.rate.keepGoing.${keepGoingApp}.${level.value}`, level.anchor)
+        ? wordFor(voice?.keepGoing ?? [], level.value) ??
+          t(`today.rate.keepGoing.${keepGoingApp}.${level.value}`, level.anchor)
         : t(`today.rate.meals.${level.value}`, level.label);
 
   const levels =
@@ -171,7 +178,7 @@ export const RateSheet: React.FC<Props> = ({
             >
               <Text style={styles.chosenText} numberOfLines={1}>
                 {t('today.rate.start.short', 'Getting started')} {chosen.value} ·{' '}
-                {t(`today.rate.start.${chosen.value}`, chosen.anchor)}
+                {startText(chosen)}
               </Text>
               <Text style={[styles.chosenChange, { color: appColor }]}>{t('today.rate.changeShort', 'Change')}</Text>
             </TouchableOpacity>
@@ -220,7 +227,7 @@ export const RateSheet: React.FC<Props> = ({
                 ) : (
                   <>
                     <Text style={styles.ratingNumber}>{level.value}</Text>
-                    <Text style={styles.ratingCaption} numberOfLines={2}>
+                    <Text style={styles.ratingCaption} numberOfLines={2} adjustsFontSizeToFit={!!voice} minimumFontScale={0.8}>
                       {levelText(level)}
                     </Text>
                   </>

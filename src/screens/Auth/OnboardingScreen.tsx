@@ -8,6 +8,8 @@ import { Copy } from '../../components/common/Copy';
 import { useCopy } from '../../context/CopyContext';
 import { FadeRise } from '../../components/common/FadeRise';
 import { useAuth } from '../../context/AuthContext';
+import { useLab } from '../../hooks/useLab';
+import { draftFromVoice, isDraftComplete, resolveVoice, saveVoice, VoiceDraft, VoicePart } from '../../services/voice';
 import { showAlert, showConfirm } from '../../utils/alert';
 import { clearPushToken, markOnboardingComplete } from '../../services/users';
 import { logOut } from '../../services/auth';
@@ -24,9 +26,9 @@ import {
 import { setCloseOutReminder } from '../../services/closeOutReminder';
 import { DEFAULT_CLOSEOUT_TIME, formatReminderTime } from '../../services/closeOutTimes';
 import {
-  ONBOARDING_BEATS,
   OnboardingBeatKey,
   beatAllowsSkip,
+  onboardingBeats,
 } from '../../services/onboardingSetup';
 import {
   OnboardingApps,
@@ -38,6 +40,14 @@ import {
   OnboardingPractice,
   OnboardingRatings,
 } from '../../components/onboarding/OnboardingSetupBeats';
+import {
+  OnboardingVoiceChoose,
+  OnboardingVoiceKeep,
+  OnboardingVoiceName,
+  OnboardingVoiceSet,
+  OnboardingVoiceStart,
+  OnboardingVoiceWhat,
+} from '../../components/onboarding/OnboardingVoiceBeats';
 
 // ============================================================================
 // ONBOARDING — four screens, no habit (decided 2026-11-01).
@@ -55,6 +65,13 @@ import {
 // services/appSetup.ts; the reminder in services/closeOutReminder.ts.
 // ============================================================================
 
+/** The choice each of Your voice's screens makes: Next waits until it's complete. */
+const VOICE_PART: Partial<Record<OnboardingBeatKey, VoicePart>> = {
+  voiceName: 'name',
+  voiceStart: 'start',
+  voiceKeep: 'keepGoing',
+};
+
 export const OnboardingScreen: React.FC = () => {
   const { user, userProfile, refreshProfile } = useAuth();
   const insets = useSafeAreaInsets();
@@ -65,6 +82,11 @@ export const OnboardingScreen: React.FC = () => {
   // what's saved, not the defaults. Decided once, on arrival.
   const [replay] = useState(() => isSetupReplay(userProfile));
   const [savedReminder] = useState(() => userProfile?.closeout_reminder_time ?? null);
+
+  // Your voice (Lab switch `voice`, admin-only): three choices of its own.
+  const voiceOn = useLab('voice');
+  const beats = onboardingBeats(voiceOn);
+  const [voiceDraft, setVoiceDraft] = useState<VoiceDraft>(() => draftFromVoice(resolveVoice(userProfile)));
 
   const [beatIndex, setBeatIndex] = useState(0);
   const [setup, setSetup] = useState<AppSetup>(defaultAppSetup);
@@ -91,13 +113,13 @@ export const OnboardingScreen: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const beat = ONBOARDING_BEATS[beatIndex];
-  const isLast = beatIndex === ONBOARDING_BEATS.length - 1;
+  const beat = beats[beatIndex];
+  const isLast = beatIndex === beats.length - 1;
 
   // Direction of travel, so a beat slides in from the side it came from.
   const directionRef = useRef<1 | -1>(1);
   const goTo = (index: number) => {
-    const next = Math.max(0, Math.min(index, ONBOARDING_BEATS.length - 1));
+    const next = Math.max(0, Math.min(index, beats.length - 1));
     directionRef.current = next >= beatIndex ? 1 : -1;
     setBeatIndex(next);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -149,6 +171,7 @@ export const OnboardingScreen: React.FC = () => {
         chosenReminder: reminderTime,
       });
       if (plan.setup) await saveAppSetup(user.uid, plan.setup);
+      if (voiceOn && !skipped) await saveVoice(user.uid, voiceDraft);
       if (plan.reminder) {
         // A refused prompt or a simulator just means no reminder — not a failure.
         await setCloseOutReminder(user.uid, plan.reminder.kind === 'set' ? plan.reminder.time : null).catch(
@@ -189,10 +212,24 @@ export const OnboardingScreen: React.FC = () => {
         return <OnboardingGoals setup={setup} onChange={changeSetup} />;
       case 'reminder':
         return <OnboardingReminder time={reminderTime} onChange={setReminderTime} />;
+      case 'voiceWhat':
+        return <OnboardingVoiceWhat />;
+      case 'voiceChoose':
+        return <OnboardingVoiceChoose />;
+      case 'voiceName':
+        return <OnboardingVoiceName draft={voiceDraft} onChange={setVoiceDraft} />;
+      case 'voiceStart':
+        return <OnboardingVoiceStart draft={voiceDraft} onChange={setVoiceDraft} />;
+      case 'voiceKeep':
+        return <OnboardingVoiceKeep draft={voiceDraft} onChange={setVoiceDraft} />;
+      case 'voiceSet':
+        return <OnboardingVoiceSet draft={voiceDraft} />;
     }
   };
 
   const canSkip = beatAllowsSkip(beat.key);
+  const voicePart = VOICE_PART[beat.key];
+  const partDone = !voicePart || isDraftComplete(voiceDraft, voicePart);
   const ctaTitle =
     beat.key === 'reminder'
       ? reminderTime
@@ -203,7 +240,7 @@ export const OnboardingScreen: React.FC = () => {
   return (
     <View style={styles.screen}>
       <View style={[styles.progressRow, { paddingTop: insets.top + Spacing.sm }]}>
-        {ONBOARDING_BEATS.map((b, i) => (
+        {beats.map((b, i) => (
           <View
             key={b.key}
             style={[
@@ -221,6 +258,7 @@ export const OnboardingScreen: React.FC = () => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets={voiceOn}
       >
         {/* Keyed by beat: each change remounts, sliding in from the direction of
             travel and replaying the staggered reveals inside. */}
@@ -252,7 +290,7 @@ export const OnboardingScreen: React.FC = () => {
           <Button
             title={ctaTitle}
             onPress={isLast ? () => finish(false) : () => goTo(beatIndex + 1)}
-            disabled={saving}
+            disabled={saving || !partDone}
             loading={isLast && saving}
             style={styles.cta}
           />

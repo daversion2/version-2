@@ -3,10 +3,13 @@ import type { Ionicons } from '@expo/vector-icons';
 import { BorderRadius, Colors, Fonts, FontSizes, Spacing, ThermalColors } from '../../../../../constants/theme';
 import { MINI_APPS } from '../../../../../services/miniApps';
 import type { ThermalKind } from '../../../../../types/hotcold';
+import type { UserVoice } from '../../../../../types';
+import { wordFor } from '../../../../../services/voice';
 import { RESISTANCE_LEVELS } from '../../../../../constants/resistance';
 
-/** A session's rating as words ("Easy today"), for a row's subtitle. */
-export const ratingLabel = (r?: 1 | 2 | 3): string | undefined =>
+/** A session's rating as words ("Easy today", or the user's own from useVoice), for a row's subtitle. */
+export const ratingLabel = (r?: 1 | 2 | 3, voice?: UserVoice | null): string | undefined =>
+  wordFor(voice?.start ?? [], r) ??
   RESISTANCE_LEVELS.find((l) => l.value === r)?.label;
 
 /** The one colour Hot & Cold overrides (its manifest accent). */

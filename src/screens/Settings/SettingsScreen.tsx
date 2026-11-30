@@ -10,6 +10,7 @@ import { Copy } from '../../components/common/Copy';
 import { useCopy } from '../../context/CopyContext';
 import { Button } from '../../components/common/Button';
 import { useAuth } from '../../context/AuthContext';
+import { useVoice } from '../../hooks/useVoice';
 import { logOut } from '../../services/auth';
 import { resetOnboarding, getUser, clearUserAccount, deleteAccountPermanently, clearPushToken } from '../../services/users';
 import { registerForPushNotifications } from '../../services/notifications';
@@ -28,6 +29,8 @@ import { formatReminderTime } from '../../services/closeOutTimes';
 
 export const SettingsScreen: React.FC = () => {
   const { user, userProfile, refreshProfile } = useAuth();
+  // Null unless the Lab switch is on.
+  const voice = useVoice();
   const navigation = useNavigation<SettingsNavigation>();
   const t = useCopy();
   const rootNav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -265,6 +268,14 @@ export const SettingsScreen: React.FC = () => {
               icon={{ name: 'moon', color: Colors.gray }}
               onPress={() => setReminderOpen(true)}
             />
+            {voice ? (
+              <ListRow
+                title={t('settings.row.voice', 'Your voice')}
+                subtitle={voice.name}
+                icon={{ name: 'chatbubble-ellipses', color: Colors.primary }}
+                onPress={() => navigation.navigate('YourVoice')}
+              />
+            ) : null}
           </ListGroup>
 
           <ListGroup footer={t(

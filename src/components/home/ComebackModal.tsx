@@ -13,6 +13,8 @@ import { Colors, Fonts, FontSizes, Spacing, BorderRadius } from '../../constants
 import { PracticeInstance } from '../../types';
 import { Copy } from '../common/Copy';
 import { useCopy } from '../../context/CopyContext';
+import { useVoice } from '../../hooks/useVoice';
+import { withVoiceName } from '../../services/voice';
 
 const BARRIER_OPTIONS = [
   'Work was too busy',
@@ -42,6 +44,8 @@ export const ComebackModal: React.FC<ComebackModalProps> = ({
   onDismiss,
 }) => {
   const t = useCopy();
+  const voice = useVoice();
+  const named = (text: string) => (voice ? withVoiceName(text, voice.name) : text);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedBarrier, setSelectedBarrier] = useState<string | null>(null);
   const [otherText, setOtherText] = useState('');
@@ -92,11 +96,13 @@ export const ComebackModal: React.FC<ComebackModalProps> = ({
               </View>
               <Text style={styles.title}>{title ?? t('comeback.welcome.title', 'Welcome back')}</Text>
               <Text style={styles.body}>
-                {body ??
-                  t(
-                    'comeback.welcome.body',
-                    "The pull of comfort gets everyone now and then. A couple of days off doesn't undo anything. Back at it?"
-                  )}
+                {named(
+                  body ??
+                    t(
+                      'comeback.welcome.body',
+                      "The pull of comfort gets everyone now and then. A couple of days off doesn't undo anything. Back at it?"
+                    )
+                )}
               </Text>
               <TouchableOpacity
                 style={styles.primaryButton}

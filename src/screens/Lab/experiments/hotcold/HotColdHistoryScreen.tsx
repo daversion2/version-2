@@ -19,6 +19,7 @@ import { LogSheet, LogTarget } from './components/LogSheet';
 import { hcs, KIND_COLOR, KIND_ICON, ratingLabel } from './components/hotcoldStyle';
 import { Copy } from '../../../../components/common/Copy';
 import { useCopy } from '../../../../context/CopyContext';
+import { useVoice } from '../../../../hooks/useVoice';
 
 type Props = NativeStackScreenProps<HotColdStackParamList, 'HotColdHistory'>;
 
@@ -27,6 +28,7 @@ const RECORD_ORDER: RecordId[] = ['longestCold', 'coldest', 'longestHeat'];
 /** Records from every session, then the last 12 weeks by day. Tap one to edit or delete it. */
 export const HotColdHistoryScreen: React.FC<Props> = () => {
   const t = useCopy();
+  const voice = useVoice();
   const { sessions, today, prefs } = useHotCold();
   const [target, setTarget] = useState<LogTarget | null>(null);
   const [sheetKey, setSheetKey] = useState(0);
@@ -74,7 +76,7 @@ export const HotColdHistoryScreen: React.FC<Props> = () => {
                   key={s.id}
                   icon={{ name: KIND_ICON[s.kind], color: KIND_COLOR[s.kind] }}
                   title={`${KIND_LABEL[s.kind]} · ${formatDuration(s.duration_sec)}`}
-                  subtitle={ratingLabel(s.resistance)}
+                  subtitle={ratingLabel(s.resistance, voice)}
                   value={formatTemp(s.temp_c, prefs.unit)}
                   onPress={() => edit(s)}
                 />

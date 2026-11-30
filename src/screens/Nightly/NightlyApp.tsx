@@ -13,6 +13,9 @@ import { Copy } from '../../components/common/Copy';
 import { copyText } from '../../services/appCopy';
 import { CloseOutReminderSheet } from '../../components/appSetup/CloseOutReminderSheet';
 import { ScreenIntro } from '../../components/common/ScreenIntro';
+import { useVoice } from '../../hooks/useVoice';
+import { wordFor } from '../../services/voice';
+import type { UserVoice } from '../../types';
 import { useScreenIntro } from '../../hooks/useScreenIntro';
 import { APP_ICONS } from '../../components/homeDashboard/DashboardParts';
 import { MINI_APPS } from '../../services/miniApps';
@@ -62,20 +65,22 @@ const TINT = AppColors.nightly + '1F';
 const GRADE_ORDER: ReflectionGrade[] = ['A', 'B', 'C', 'D', 'F'];
 const DAY_LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-const startWord = (n?: number) => (n ? START_LEVELS[n - 1]?.anchor : undefined);
-const keepWord = (app: TodayAppId, n?: number) =>
-  n && app !== 'meals' ? KEEP_GOING_LEVELS[app][n - 1]?.anchor : undefined;
+const startWord = (n?: number, voice?: UserVoice | null) =>
+  wordFor(voice?.start ?? [], n) ?? (n ? START_LEVELS[n - 1]?.anchor : undefined);
+const keepWord = (app: TodayAppId, n?: number, voice?: UserVoice | null) =>
+  app !== 'meals' && voice ? wordFor(voice.keepGoing, n) : n && app !== 'meals' ? KEEP_GOING_LEVELS[app][n - 1]?.anchor : undefined;
 
-const sessionLine = (s: SessionToday): string =>
+const sessionLine = (s: SessionToday, voice: UserVoice | null): string =>
   [
-    startWord(s.start) && copyText('nightly.session.start', 'Start: {word}', { word: startWord(s.start) as string }),
-    keepWord(s.appId, s.keepGoing) &&
-      copyText('nightly.session.keep', 'Keep going: {word}', { word: keepWord(s.appId, s.keepGoing) as string }),
+    startWord(s.start, voice) &&
+      copyText('nightly.session.start', 'Start: {word}', { word: startWord(s.start, voice) as string }),
+    keepWord(s.appId, s.keepGoing, voice) &&
+      copyText('nightly.session.keep', 'Keep going: {word}', { word: keepWord(s.appId, s.keepGoing, voice) as string }),
   ]
     .filter(Boolean)
     .join(' · ') || copyText('nightly.session.notRated', 'Not rated');
 
-const winCopy = (win: NightlyWin): { headline: string; body: string } => {
+const winCopy = (win: NightlyWin, voice: UserVoice | null): { headline: string; body: string } => {
   if (!win) {
     return {
       headline: copyText('nightly.win.none.headline', 'Nothing logged today.'),
@@ -87,7 +92,9 @@ const winCopy = (win: NightlyWin): { headline: string; body: string } => {
       headline: copyText('nightly.win.hardStart.headline', 'You did {app} when getting started took everything.', {
         app: APP_TITLES(win.appId),
       }),
-      body: copyText('nightly.win.hardStart.body', 'You rated the start a 3 and went anyway. That’s the training.'),
+      body: voice
+        ? copyText('nightly.win.hardStart.bodyVoice', 'You rated the start “{word}” and went anyway.', { word: voice.start[2] })
+        : copyText('nightly.win.hardStart.body', 'You rated the start a 3 and went anyway. That’s the training.'),
     };
   }
   if (win.kind === 'hardStay') {
@@ -120,6 +127,7 @@ export const NightlyApp: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { user, userProfile } = useAuth();
   const intro = useScreenIntro('nightly_reflection');
+  const voice = useVoice();
   const today = getTodayString();
 
   const [data, setData] = useState<NightlyCloseData | null>(null);
@@ -351,7 +359,7 @@ export const NightlyApp: React.FC = () => {
 
   const win = () => {
     if (!data) return null;
-    const copy = winCopy(data.win);
+    const copy = winCopy(data.win, voice);
     return (
       <>
         {progress(1)}
@@ -371,7 +379,7 @@ export const NightlyApp: React.FC = () => {
                   {appTile(s.appId)}
                   <View style={styles.flex}>
                     <Text style={styles.headline}>{APP_TITLES(s.appId)}</Text>
-                    <Text style={styles.muted}>{sessionLine(s)}</Text>
+                    <Text style={styles.muted}>{sessionLine(s, voice)}</Text>
                   </View>
                 </View>
               ))}

@@ -1,8 +1,8 @@
 # Your voice, and your receipts
 
-*Decided with the founder 2026-11-28 → 30. Nothing is built yet. Build both in
-the Lab first (admin-only), try them on the founder's account, then decide on
-release. When this doc and the code disagree, the code wins: say so.*
+*Decided with the founder 2026-11-28 → 30. Build steps 1–5 are in the Lab since
+2026-11-29 (switches `voice` and `receipts`; see "What got built" at the end).
+Try them on the founder's account, then decide on release. When this doc and the code disagree, the code wins: say so.*
 
 Two features that fix the same problem: the 1–2–3 override ratings are stored
 everywhere and used almost nowhere, and where they are shown they are just
@@ -225,3 +225,28 @@ Everything is "your record", never "you got stronger" (brand guardrails).
 
 Verify per CLAUDE.md (jest green, tsc at the baseline); ask before any
 simulator check.
+
+## What got built (2026-11-29)
+
+Steps 1–5. Where it differs from the spec, or had to choose:
+
+- **Onboarding:** with `voice` on, its first screen replaces `intro` and `why`,
+  and the choosing screens replace `ratings`. "Twice" and "practice" stay, so
+  the flow is 11 screens (8 without it). See it with Settings → Replay intro.
+- **"After each session, two taps"** became "Each session, two taps": a session
+  started in the app asks the start question as you start.
+- **Hot & Cold** asks the same start question, so it uses the start words too.
+  Avoidance keeps its own (it compares a forecast with how it went).
+- **Notifications toggle: not built.** No notification names the voice in app
+  code, so a switch would do nothing. They never use the custom name.
+- **"The pull" in live copy:** the comeback pop-up swaps in the name when its
+  text opens with "The pull". Close out the day and the toast use the words.
+- **Findings** read the last 90 days of start ratings, need 10 in the group and
+  0.3 above the user's average, and only ever report harder-than-usual. Time of
+  day uses only sessions rated live. "Day after a skip" became "back after two
+  or more days with nothing rated": skips are stored per week, not per day.
+- **Receipts** also count Hot & Cold and cleared Avoidance ratings. Meals don't.
+- **Placeholder icon**, no moods. **Headline's second line** kept; it's editable
+  (Admin → All wording, `receipts.sub.many`). **Existing users:** Settings only.
+- **"Not this week"** is kept on the phone for 7 days.
+- **Not built:** "Turned it up" (step 6).
