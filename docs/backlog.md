@@ -613,8 +613,14 @@ users when profiles went owner-only.
 **Your voice + your receipts: try them in the Lab** *(added 2026-11-30; built 2026-11-29)*
 2d03eee, live OTA iOS 01a22a17-d687-78d4, Android 01a22a17-d687-7da0. Spec and
 what got built: `docs/voice-and-receipts.md`. Admin → Lab switches
-**Your voice** and **Your receipts**. Not checked on screen (ask before
-`ui-verify`). Founder to decide: the icon, the headline's second line, a Today
+**Your voice** and **Your receipts**. Polished in 55d1861 (OTA iOS
+01a22a22-9839-7d35, Android 01a22a22-9839-75fe). Seen in the simulator
+2026-11-29 on a non-admin test account, switches forced on locally and the
+receipts fed sample data: Settings → Your voice (pick, write your own, back to
+default, save), the onboarding screens, the start sheet, the rating sheet, all
+three receipts states. Not seen: the Lab switches themselves, saving from
+onboarding, real ratings on the card, the toast, Close out the day, Hot & Cold,
+the comeback pop-up. Founder to decide: the icon, the headline's second line, a Today
 invite for existing users, and whether Avoidance uses the words. Then step 6,
 "Turned it up".
 
