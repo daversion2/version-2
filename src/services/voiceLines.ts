@@ -41,6 +41,8 @@ export interface VoiceArgument extends SaidLine {
   at: string;
   /** The start rating, when there is one. */
   start?: 1 | 2 | 3;
+  /** Seeded by Admin → demo data; removed when it's turned off. */
+  is_demo?: boolean;
 }
 
 // --- The words ---------------------------------------------------------------
@@ -225,6 +227,12 @@ export const hasArgument = async (userId: string, id: string): Promise<boolean> 
   } catch {
     return true;
   }
+};
+
+/** Arguments about this day or later. */
+export const listArguments = async (userId: string, from: string): Promise<VoiceArgument[]> => {
+  const snap = await getDocs(query(col(userId), where('date', '>=', from)));
+  return snap.docs.map((d) => d.data() as VoiceArgument);
 };
 
 /** Arguments about one day. */

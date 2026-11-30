@@ -125,6 +125,13 @@ export const LAB_EXPERIMENTS = [
     title: 'Your receipts',
     description: 'A month of effort at the top of Progress, in place of the friction chart.',
   },
+  // What the voice says, reported (docs/voice-lines.md step 5). Collecting it is
+  // live for everyone; this is only the report. Demo data fills both reports.
+  {
+    id: 'voiceReport',
+    title: 'What the voice says',
+    description: 'On Progress: which of its lines beat you, which are noise, and the score. Admin, Demo data fills it.',
+  },
   // Hot & Cold and Avoidance Training left the Lab on 2026-11-20: they open from
   // Apps (screens/Apps/, data/appCatalog.ts). Open to everyone, and addable to
   // Today, since 2026-11-20. Their ids stay retired: never reuse.

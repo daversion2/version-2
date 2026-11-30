@@ -52,6 +52,7 @@ import {
   miniAppDemoOps,
   restoreWorkoutsAfterDemoOps,
 } from './seedMiniAppDemo';
+import { buildReportDemo, reportDemoDeleteOps, reportDemoOps } from './seedReportDemo';
 
 const logsRef = (userId: string) => collection(db, 'users', userId, 'completionLogs');
 const challengesRef = (userId: string) => collection(db, 'users', userId, 'challenges');
@@ -456,6 +457,19 @@ export const enableDemoData = async (
   const miniApps = await miniAppDemoOps(userId, { workoutDays, meditateDays, windowDays: DAYS });
   ops.push(...miniApps.ops);
 
+  // Ratings for those sessions, and what the voice said: Your receipts and
+  // What the voice says on Progress.
+  const report = buildReportDemo({
+    workouts: miniApps.workouts,
+    meditate: miniApps.meditate,
+    realWorkoutDates: miniApps.realWorkouts.map((s) => toLocalDateString(new Date(s.started_at))),
+    windowDays: DAYS,
+    now: new Date(),
+  });
+  ops.push(...reportDemoOps(userId, report));
+  habitLogs += report.logs.length;
+  xp += report.xp;
+
   await commitInChunks(ops);
 
   // Streak from the seeded logs: consecutive days ending today. Never lower
@@ -470,8 +484,8 @@ export const enableDemoData = async (
     habit_logs_added: habitLogs,
     challenges_completed_added: challengesCompleted,
     habits_added: habitsAdded,
-    workout_sessions_added: miniApps.workoutSessions,
-    meditate_sessions_added: miniApps.meditateSessions,
+    workout_sessions_added: miniApps.workouts.length,
+    meditate_sessions_added: miniApps.meditate.length,
   };
   await updateDoc(userRef, {
     demo_data: demoState,
@@ -487,8 +501,8 @@ export const enableDemoData = async (
     habitLogs,
     challenges: challengesCompleted + 1,
     xp,
-    workoutSessions: miniApps.workoutSessions,
-    meditateSessions: miniApps.meditateSessions,
+    workoutSessions: miniApps.workouts.length,
+    meditateSessions: miniApps.meditate.length,
   };
 };
 
@@ -512,8 +526,10 @@ export const disableDemoData = async (
   ]);
 
   const sessionDeletes = await miniAppDemoDeleteOps(userId);
+  const reportDeletes = await reportDemoDeleteOps(userId);
   const ops: ((batch: ReturnType<typeof writeBatch>) => void)[] = [
     ...sessionDeletes,
+    ...reportDeletes,
     ...logsSnap.docs.map((d) => (batch: ReturnType<typeof writeBatch>) => batch.delete(d.ref)),
     ...challengesSnap.docs.map((d) => (batch: ReturnType<typeof writeBatch>) => batch.delete(d.ref)),
     ...habitsSnap.docs.map((d) => (batch: ReturnType<typeof writeBatch>) => batch.delete(d.ref)),

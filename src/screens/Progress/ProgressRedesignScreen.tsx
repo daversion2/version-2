@@ -34,6 +34,10 @@ import { TopScrim } from '../../components/common/TopScrim';
 import { MiniBars } from '../../components/common/MiniBars';
 import { SegmentedControl } from '../../components/common/SegmentedControl';
 import { ReceiptsCard } from '../../components/progress/ReceiptsCard';
+import { VoiceReportCard } from '../../components/progress/VoiceReportCard';
+import { countedArguments, listArguments, VoiceArgument } from '../../services/voiceLines';
+import { REPORT_DAYS } from '../../services/voiceReport';
+import { addDays } from '../../services/habitSchedule';
 import { AppGoalsSheet } from '../../components/appSetup/AppGoalsSheet';
 import { useLab } from '../../hooks/useLab';
 import { useVoice } from '../../hooks/useVoice';
@@ -91,6 +95,9 @@ export const ProgressRedesignScreen: React.FC = () => {
     avoidance: AvoidanceTask[];
     tempUnit: TempUnit;
   } | null>(null);
+  // What the voice says, reported (Lab).
+  const voiceReportOn = useLab('voiceReport');
+  const [voiceArgs, setVoiceArgs] = useState<VoiceArgument[] | null>(null);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -107,7 +114,7 @@ export const ProgressRedesignScreen: React.FC = () => {
     inFlight.current = true;
     const version = getProgressVersion();
     try {
-      const [appData, allLogs, hotCold, avoidance, hotColdPrefs] = await Promise.all([
+      const [appData, allLogs, hotCold, avoidance, hotColdPrefs, said] = await Promise.all([
         loadHomeAppData(user.uid, { mealsDays: historyDays('sixMonths') }),
         getCompletionLogs(user.uid),
         // A failed read here costs those sessions on the card, not the screen.
@@ -120,7 +127,13 @@ export const ProgressRedesignScreen: React.FC = () => {
         receiptsOn
           ? getHotColdPrefs(user.uid, phoneLocale()).catch((e) => (console.warn('Receipts: no Hot & Cold unit', e), null))
           : null,
+        voiceReportOn
+          ? listArguments(user.uid, addDays(getTodayString(), -(REPORT_DAYS - 1))).catch(
+              (e) => (console.warn('Voice report: could not load', e), [])
+            )
+          : null,
       ]);
+      setVoiceArgs(said);
       // One read of the check-ins serves the friction card and the calendar.
       const byDay = appSessionsByDay(appData, allLogs);
       rememberDaySessions(user.uid, byDay);
@@ -140,12 +153,12 @@ export const ProgressRedesignScreen: React.FC = () => {
     } finally {
       inFlight.current = false;
     }
-  }, [user, receiptsOn]);
+  }, [user, receiptsOn, voiceReportOn]);
 
   // Flipping the switch needs the other reads.
   useEffect(() => {
     stamp.current = null;
-  }, [receiptsOn]);
+  }, [receiptsOn, voiceReportOn]);
 
   useFocusEffect(
     useCallback(() => {
@@ -204,6 +217,12 @@ export const ProgressRedesignScreen: React.FC = () => {
         : null,
     [apps, receiptExtras, sessionDays]
   );
+  const counted = useMemo(() => {
+    if (!voiceArgs) return null;
+    const datesOf = (app: 'workouts' | 'meditate') =>
+      [...sessionDays].filter(([, counts]) => (counts[app] ?? 0) > 0).map(([date]) => date);
+    return countedArguments(voiceArgs, { workouts: datesOf('workouts'), meditate: datesOf('meditate') });
+  }, [voiceArgs, sessionDays]);
   const onOffer = (id: OfferId) => {
     if (id === 'goal') setGoalsOpen(true);
     else navigation.dispatch(CommonActions.navigate({ name: id === 'sit' ? 'MeditateApp' : 'AvoidanceApp' }));
@@ -257,6 +276,10 @@ export const ProgressRedesignScreen: React.FC = () => {
             ) : (
               <FrictionCard overview={friction} bare />
             )}
+
+            {voiceReportOn && counted ? (
+              <VoiceReportCard counted={counted} today={apps.today} voiceName={voice?.name} />
+            ) : null}
 
             <View style={styles.section}>
               <View style={styles.sectionHead}>

@@ -194,3 +194,15 @@ and `MissedPlanCard.tsx`. Differences from the above:
 - **The counting rules** (`countedArguments`) are written and tested, and nothing
   shows them yet.
 - **Privacy policy:** one line added and deployed.
+
+## Step 5, the report (2026-11-29, Lab switch `voiceReport`)
+
+Built ahead of the two-week trial at the founder's ask, so it can be seen with
+demo data. `services/voiceReport.ts`, `components/progress/VoiceReportCard.tsx`,
+on Progress under the top card. Every claim follows "Counting it honestly".
+"Other" never counts as its best line or noise. Tapping a line opens a sheet.
+The comeback card and "You gave yourself a C" aren't in it.
+
+**Demo data** (Admin → Demo): `utils/seedReportDemo.ts` rates the demo sessions
+and adds what the voice said, bails, plunges and Avoidance clears, so Your
+receipts, Turned it up and this report all fill. Off removes all of it.

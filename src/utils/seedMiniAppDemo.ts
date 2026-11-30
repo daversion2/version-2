@@ -259,7 +259,13 @@ const stampWorkouts = (workouts: Workout[], sessions: CompletedWorkoutSession[])
 export const miniAppDemoOps = async (
   userId: string,
   input: { workoutDays: DemoDay[]; meditateDays: DemoDay[]; windowDays: number; now?: Date }
-): Promise<{ ops: BatchOp[]; workoutSessions: number; meditateSessions: number }> => {
+): Promise<{
+  ops: BatchOp[];
+  workouts: CompletedWorkoutSession[];
+  meditate: CompletedMeditateSession[];
+  /** The account's own workouts. */
+  realWorkouts: CompletedWorkoutSession[];
+}> => {
   const now = input.now ?? new Date();
   await ensureStarterWorkouts(userId, await getWorkoutPrefs(userId), now);
   const [exercisesById, realSessions, realRecords, workouts] = await Promise.all([
@@ -291,7 +297,7 @@ export const miniAppDemoOps = async (
       (w) => (b: Batch) => b.set(ref(userId, WORKOUTS, w.id), stripUndefined(w))
     ),
   ];
-  return { ops, workoutSessions: workoutSessions.length, meditateSessions: meditateSessions.length };
+  return { ops, workouts: workoutSessions, meditate: meditateSessions, realWorkouts: realSessions };
 };
 
 /** Deletes the demo sessions. Run before restoreWorkoutsAfterDemo. */
