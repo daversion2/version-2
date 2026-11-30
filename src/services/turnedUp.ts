@@ -27,7 +27,7 @@ import type { ReceiptApp } from './receipts';
 // =============================================================================
 
 export const COMPARE_DAYS = 28;
-/** Chips on the card; the rest are only counted. */
+/** Chips on the card; the rest are only counted. No "+N more": chips are things, the count is times. */
 export const MAX_CHIPS = 6;
 
 export interface TurnUpChip {
@@ -41,10 +41,8 @@ export interface TurnUpChip {
 export interface TurnedUp {
   /** Every turn-up this month, chips or not. */
   count: number;
-  /** One per thing, newest first. */
+  /** One per thing, newest first, at most MAX_CHIPS. */
   chips: TurnUpChip[];
-  /** Things turned up beyond the chips shown. */
-  more: number;
 }
 
 // Admin-editable (Admin → All wording, "receipts.up.*").
@@ -58,13 +56,11 @@ const LINES = declareCopy({
   'receipts.up.week.workouts': '{n} workouts, goal {goal}',
   'receipts.up.week.meditate': '{n} sits, goal {goal}',
   'receipts.up.cleared': 'Cleared: {task}',
-  'receipts.up.more': '+{n} more',
 });
 const line = (key: keyof typeof LINES, vars?: Record<string, string | number>) => copyText(key, LINES[key], vars);
 
 export const turnedUpLine = (count: number): string =>
   count === 1 ? line('receipts.up.one') : line('receipts.up.many', { n: count });
-export const moreLine = (n: number): string => line('receipts.up.more', { n });
 
 // --- Beating your recent best --------------------------------------------------
 
@@ -210,5 +206,5 @@ export const buildTurnedUp = (input: TurnedUpInput): TurnedUp => {
   }
 
   const chips = all.sort((a, b) => b.date.localeCompare(a.date) || a.key.localeCompare(b.key));
-  return { count, chips: chips.slice(0, MAX_CHIPS), more: Math.max(0, chips.length - MAX_CHIPS) };
+  return { count, chips: chips.slice(0, MAX_CHIPS) };
 };

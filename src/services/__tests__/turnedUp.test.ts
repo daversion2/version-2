@@ -52,7 +52,7 @@ describe('stepsUp', () => {
 
 describe('buildTurnedUp', () => {
   it('is empty with nothing', () => {
-    expect(buildTurnedUp(base())).toEqual({ count: 0, chips: [], more: 0 });
+    expect(buildTurnedUp(base())).toEqual({ count: 0, chips: [] });
   });
 
   it('spots a longer sit and breathwork, never NSDR', () => {
@@ -128,13 +128,13 @@ describe('buildTurnedUp', () => {
     expect(texts(base({ avoidance }))[0]).toBe('Cleared: Call the insurance company…');
   });
 
-  it('shows the newest and says how many more', () => {
+  it('shows the newest and counts the rest', () => {
     const avoidance = Array.from({ length: MAX_CHIPS + 2 }, (_, i) => ({
       id: String(i), text: `t${i}`, status: 'done', done_date: `2026-11-1${i}`, forecast: 3,
     })) as any;
     const r = buildTurnedUp(base({ avoidance }));
     expect(r.count).toBe(MAX_CHIPS + 2);
-    expect(r.more).toBe(2);
+    expect(r.chips).toHaveLength(MAX_CHIPS);
     expect(r.chips[0].text).toBe('Cleared: t7');
   });
 

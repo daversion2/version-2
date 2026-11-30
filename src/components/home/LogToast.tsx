@@ -55,7 +55,7 @@ export const LogToast: React.FC<Props> = ({ toast, onAddNote, onHide }) => {
     <Animated.View style={[styles.toast, { opacity }]} accessibilityLiveRegion="polite" accessibilityRole="alert">
       <Text style={styles.points}>{t('today.toast.points', '+{points} XP', { points: toast.points })}</Text>
       <View style={styles.body}>
-        <Text style={styles.text} numberOfLines={2}>
+        <Text style={styles.text} numberOfLines={4}>
           {toast.text}
         </Text>
         {!!toast.echo && <Text style={styles.echo}>{toast.echo}</Text>}

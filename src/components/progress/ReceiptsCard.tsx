@@ -5,7 +5,7 @@ import { AppColors, BorderRadius, Colors, EffortColors, Spacing, TextStyles } fr
 import { useCopy } from '../../context/CopyContext';
 import { Copy } from '../common/Copy';
 import { MIN_RATED_FOR_RECEIPTS, OfferId, offersOn, Receipts, WallDay } from '../../services/receipts';
-import { moreLine, TurnedUp, turnedUpLine } from '../../services/turnedUp';
+import { TurnedUp, turnedUpLine } from '../../services/turnedUp';
 
 // =============================================================================
 // YOUR RECEIPTS (Lab switch `receipts`; docs/voice-and-receipts.md). Three
@@ -134,7 +134,6 @@ export const ReceiptsCard: React.FC<Props> = ({ receipts, turnedUp, userId, toda
                   <Text style={styles.chipText}>{c.text}</Text>
                 </View>
               ))}
-              {turnedUp.more > 0 ? <Text style={styles.chipMore}>{moreLine(turnedUp.more)}</Text> : null}
             </View>
           </View>
         </>
@@ -240,7 +239,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
   chip: { maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16 },
   chipText: { ...TextStyles.footnote, color: Colors.dark },
-  chipMore: { ...TextStyles.footnote, color: Colors.gray },
 
   hardRow: {
     flexDirection: 'row',
