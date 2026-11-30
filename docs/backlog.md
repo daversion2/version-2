@@ -629,12 +629,12 @@ Today invite, Avoidance uses the words) are in e39b1f3 (OTA iOS 01a22a41-b3ea-7f
 screen. Next: the founder uses it, then decides on release (check the App Store
 age rating for "Hell no" and "Hell" first).
 
-**What the voice says: the report** *(added 2026-11-29)*
-Collecting is live for everyone (Done). `docs/voice-lines.md` step 5 is the
-report; don't build it until the founder has used it for about two weeks and
-the answers vary. Waiting on the founder: the six lines' wording (editable in
-Admin → All wording, `voiceLines.line.*`), and whether ending a session early
-asks too.
+**What the voice says: try the report** *(added 2026-11-29)*
+Built in the Lab (switch **What the voice says**), 7957d58 (OTA iOS 01a22a8a-9667-7c39, Android 01a22a8a-9667-7e8d), with demo data
+(Admin → Demo) that also fills Your receipts (`docs/voice-lines.md` step 5). Not
+checked on screen. Release once real answers vary. Waiting on the founder: the
+six lines' wording (Admin → All wording, `voiceLines.line.*`), and whether
+ending a session early asks too.
 
 **A quiz: what does your voice tell you?** *(added 2026-11-29; to explore next, founder's idea, nothing designed)*
 A survey or quiz that helps someone work out what their voice says to get them
