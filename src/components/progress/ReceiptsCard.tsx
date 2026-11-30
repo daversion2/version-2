@@ -159,7 +159,13 @@ export const ReceiptsCard: React.FC<Props> = ({ receipts, userId, today, words, 
 };
 
 const Square: React.FC<{ day: WallDay }> = ({ day }) => {
-  if (day.future) return <View style={[styles.square, styles.squareFuture]} />;
+  if (day.future) {
+    return (
+      <View style={[styles.square, styles.squareFuture]}>
+        <Text style={[styles.squareText, { color: Colors.gray }]}>{day.n}</Text>
+      </View>
+    );
+  }
   if (day.level === 0) {
     return (
       <View style={[styles.square, styles.squareEmpty]}>
@@ -178,7 +184,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: Colors.cardBg, borderRadius: BorderRadius.lg, padding: 20, gap: 20 },
   head: { gap: 6 },
   month: { ...TextStyles.caption, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: Colors.primary },
-  headline: { ...TextStyles.title1, color: Colors.dark },
+  headline: { ...TextStyles.title1, fontSize: 24, lineHeight: 30, color: Colors.dark },
   sub: { ...TextStyles.body, color: Colors.label2 },
 
   wallBlock: { gap: 10 },
@@ -219,7 +225,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.lightGray,
   },
   hardLabel: { ...TextStyles.subhead, color: Colors.label2 },
-  hardValue: { ...TextStyles.subhead, color: Colors.dark },
+  hardValue: { ...TextStyles.subhead, lineHeight: 28, color: Colors.dark },
   hardNumber: { fontSize: 20, fontWeight: '700' },
 
   offers: { gap: Spacing.sm, padding: Spacing.md, borderRadius: 12, backgroundColor: Colors.lightGray },

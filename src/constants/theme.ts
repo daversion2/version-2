@@ -65,7 +65,7 @@ export const EffortColors = {
   1: '#D3E6E9',
   2: '#7FB3BC',
   3: '#217180',
-  onLight: '#174F59',
+  onLight: '#0F3A42',
   onDark: '#FFFFFF',
 };
 

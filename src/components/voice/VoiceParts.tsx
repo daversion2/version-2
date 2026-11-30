@@ -161,10 +161,11 @@ export const WordsPreview: React.FC<{ title: string; kicker?: string; words: rea
 );
 
 /** The voice: icon and name. */
-export const VoiceBadge: React.FC<{ name: string }> = ({ name }) => {
+/** `card` = a white panel, for a grey page. */
+export const VoiceBadge: React.FC<{ name: string; card?: boolean }> = ({ name, card }) => {
   const t = useCopy();
   return (
-    <View style={styles.badge}>
+    <View style={[styles.badge, card && styles.badgeCard]}>
       <VoiceIcon />
       <View style={styles.badgeText}>
         <Text style={styles.badgeLabel}>{t('voice.badge', 'Your voice')}</Text>
@@ -261,6 +262,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.lg,
     backgroundColor: Colors.lightGray,
   },
+  badgeCard: { backgroundColor: Colors.cardBg },
   badgeText: { flex: 1, gap: 2 },
   badgeLabel: { ...TextStyles.footnote, color: Colors.gray },
   badgeName: { ...TextStyles.title3, fontWeight: '700', color: Colors.dark },

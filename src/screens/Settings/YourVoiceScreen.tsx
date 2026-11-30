@@ -82,7 +82,7 @@ export const YourVoiceScreen: React.FC = () => {
 
         {part === 'name' ? (
           <>
-            <VoiceBadge name={voice.name || '…'} />
+            <VoiceBadge card name={voice.name || '…'} />
             <View style={styles.head}>
               <Copy id="voice.name.title" style={styles.title}>What do you call it?</Copy>
               <Copy id="voice.name.sub" style={styles.sub}>The voice that says skip it today.</Copy>
