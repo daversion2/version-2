@@ -624,8 +624,10 @@ the comeback pop-up. "Turned
 it up" (step 6) added 2026-11-29, 647c49a, OTA iOS 01a22a34-5b14-72e2, Android 01a22a34-5b14-7d61, seen in the
 simulator the same day with sample data. Headline size fixed in f0cb64e,
 OTA iOS 01a22a3a-f2c8-7329, Android 01a22a3a-f2c8-7a63.
-Founder to decide: the icon, the headline's second line, a Today invite for
-existing users, and whether Avoidance uses the words.
+The founder's answers (2026-11-29: no icon, no second headline line, a one-time
+Today invite, Avoidance uses the words) are in e39b1f3 (OTA iOS 01a22a41-b3ea-7f83, Android 01a22a41-b3ea-710f), not checked on
+screen. Next: the founder uses it, then decides on release (check the App Store
+age rating for "Hell no" and "Hell" first).
 
 **Pods: a partner or small accountability group** *(added 2026-11-27)*
 2–5 people see that each other showed up today and how hard it was (friction
