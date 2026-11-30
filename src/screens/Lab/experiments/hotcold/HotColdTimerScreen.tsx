@@ -167,7 +167,7 @@ export const HotColdTimerScreen: React.FC<Props> = ({ navigation, route }) => {
           {timer.targetSec === undefined
             ? 'No bell'
             : past
-              ? 'Past your {time}. Get out when you’re ready.'
+              ? 'Past your {time}. Time to get out.'
               : 'Bell at {time}'}
         </Copy>
       </View>
