@@ -629,12 +629,18 @@ Today invite, Avoidance uses the words) are in e39b1f3 (OTA iOS 01a22a41-b3ea-7f
 screen. Next: the founder uses it, then decides on release (check the App Store
 age rating for "Hell no" and "Hell" first).
 
-**What the voice says (Lab)** *(added 2026-11-29; specced, not built)*
-Spec: `docs/voice-lines.md`, mockups linked there. One optional tap for the
-voice's argument when you start, bail, miss a plan or fall short for the week,
-saved with whether it won. Build order stops after collection for a two-week
-trial before any report. Waiting on the founder: the six lines' wording, and a
-go to build.
+**Deleting a session rated 3 leaves 1 XP behind** *(added 2026-11-29)*
+Seen on a test account: a sit rated 3 earned 3 XP and deleting it took back 2.
+`logPractice` in `services/practices.ts` stores `points` as 1 or 2 from the old
+easy/challenging difficulty, while the XP earned follows the 1–3 rating, and
+`deleteCompletionLog` subtracts the stored `points`. Store what was earned.
+
+**What the voice says: the report** *(added 2026-11-29)*
+Collecting is live for everyone (Done). `docs/voice-lines.md` step 5 is the
+report; don't build it until the founder has used it for about two weeks and
+the answers vary. Waiting on the founder: the six lines' wording (editable in
+Admin → All wording, `voiceLines.line.*`), and whether ending a session early
+asks too.
 
 **Pods: a partner or small accountability group** *(added 2026-11-27)*
 2–5 people see that each other showed up today and how hard it was (friction
@@ -903,6 +909,14 @@ screen 2.
 **Website brand copy deployed** *(2026-11-29, 8871d66 and 7f07e4f, live at version-2-4afa1.web.app)*
 The copy review's site changes, Meals taken off, and a "Get help" row
 (jonny@neuro-nudge.net) on the support page. The live pages match the repo.
+
+**What the voice says: collecting** *(2026-11-29, 199f09c and cb2eae7, live OTA iOS 01a22a81-6f7a-75ec, Android 01a22a81-6f7a-7620)*
+An optional row on the start sheet, "Not today. It won this one.", the rating
+sheet, a missed-plan card on Today and the weekly review
+(`docs/voice-lines.md`). Seen in the simulator on a test account: every sheet
+and card, saving at start, after and bail, and removal on delete and discard.
+Not seen: a real missed plan or weekly review being answered, Workouts' start,
+the row with a small phone or large text.
 
 **Hot & Cold timer line matches its bell** *(2026-11-29, 7f07e4f, live OTA iOS 01a22a0b-c522-7550, Android 01a22a0b-c522-7cce; not checked on screen)*
 Past the target it says "Past your {time}. Time to get out." (was "Get out when
