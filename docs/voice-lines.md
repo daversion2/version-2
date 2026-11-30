@@ -1,8 +1,8 @@
 # What the voice says
 
 *Decided with the founder 2026-11-29 (the conversation after
-`docs/voice-and-receipts.md` was built). Nothing here is built yet. Build in
-the Lab (switch `voiceLines`), try it on the founder's account, then decide.
+`docs/voice-and-receipts.md` was built). Steps 1–3 are live for everyone since
+2026-11-29, not in the Lab (founder's call); see "What got built" at the end.
 When this doc and the code disagree, the code wins: say so.*
 
 You've named the voice and rated how loud it was. This records **its
@@ -170,3 +170,27 @@ mockup, minus what didn't hold up:
 5. The report.
 
 Verify per CLAUDE.md; ask before any simulator check.
+
+## What got built (2026-11-29, steps 1–3, live for everyone)
+
+`data/voiceLines.ts`, `services/voiceLines.ts`, `components/voice/LineChips.tsx`
+and `MissedPlanCard.tsx`. Differences from the above:
+
+- **Stored in `users/{uid}/voiceLines`**, since it isn't a Lab experiment.
+- **The name:** naming the voice is still in the Lab, so everyone else reads
+  "the pull" ("What's the pull saying?").
+- **The start's line is saved when the session starts**, under the session's id.
+  Throwing the session away or deleting it removes the argument too
+  (`recordAbandonedStart`, `removeSessionRatings`).
+- **"One ask a day per app" isn't enforced on the start sheet:** the row is
+  optional and costs nothing. A missed plan isn't asked about when anything was
+  already said that day.
+- **"Other" needs typing,** so it's on the start and rating sheets only, not on
+  the one-tap missed-plan card and weekly review.
+- **After a bail,** the sheet says "“Later.” It won that one." with "Back at it?",
+  which goes back to 1, 2, 3.
+- **On the rating sheet** the question is "What did {name} say at the start?", so
+  it can't read as being about stopping.
+- **The counting rules** (`countedArguments`) are written and tested, and nothing
+  shows them yet.
+- **Privacy policy:** one line added and deployed.

@@ -271,7 +271,7 @@ export const RateSheet: React.FC<Props> = ({
             </View>
             {asksLine ? (
               <LineChips
-                question={t('voiceLines.after.question', 'What did {name} say?', { name: voiceInline(voice?.name) })}
+                question={t('voiceLines.after.atStart', 'What did {name} say at the start?', { name: voiceInline(voice?.name) })}
                 line={line}
                 text={lineText}
                 onLine={setLine}
