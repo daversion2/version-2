@@ -629,6 +629,13 @@ Today invite, Avoidance uses the words) are in e39b1f3 (OTA iOS 01a22a41-b3ea-7f
 screen. Next: the founder uses it, then decides on release (check the App Store
 age rating for "Hell no" and "Hell" first).
 
+**What the voice says (Lab)** *(added 2026-11-29; specced, not built)*
+Spec: `docs/voice-lines.md`, mockups linked there. One optional tap for the
+voice's argument when you start, bail, miss a plan or fall short for the week,
+saved with whether it won. Build order stops after collection for a two-week
+trial before any report. Waiting on the founder: the six lines' wording, and a
+go to build.
+
 **Pods: a partner or small accountability group** *(added 2026-11-27)*
 2–5 people see that each other showed up today and how hard it was (friction
 shared by default, toggle off). Pod streak = anyone showed up; everyone gets a
