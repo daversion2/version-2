@@ -1,6 +1,6 @@
 # Your voice, and your receipts
 
-*Decided with the founder 2026-11-28 → 30. Build steps 1–5 are in the Lab since
+*Decided with the founder 2026-11-28 → 30. Build steps 1–6 are in the Lab since
 2026-11-29 (switches `voice` and `receipts`; see "What got built" at the end).
 Try them on the founder's account, then decide on release. When this doc and the code disagree, the code wins: say so.*
 
@@ -249,4 +249,16 @@ Steps 1–5. Where it differs from the spec, or had to choose:
 - **Placeholder icon**, no moods. **Headline's second line** kept; it's editable
   (Admin → All wording, `receipts.sub.many`). **Existing users:** Settings only.
 - **"Not this week"** is kept on the phone for 7 days.
-- **Not built:** "Turned it up" (step 6).
+
+Step 6, "Turned it up" (`services/turnedUp.ts`, part of the `receipts` switch):
+
+- **Harder than what:** their best of the four weeks before, not the session
+  before, so bouncing back doesn't count. Nothing to compare = nothing claimed.
+  A day counts once per thing. The line says "picked something harder".
+- **Counts:** a longer sit or breathwork session (whole minutes), a colder
+  plunge (as shown), a heavier top set per lift, a Monday-to-Sunday week past
+  the goal, and an Avoidance task cleared that was forecast or rated a 3.
+- **Never:** NSDR, a hotter sauna, assisted machines.
+- **Goals** are today's, since past goals aren't stored.
+- Six chips at most, one per thing, newest first. Shown in the normal and
+  comfortable states when there's at least one.

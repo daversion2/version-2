@@ -5,17 +5,19 @@ import { AppColors, BorderRadius, Colors, EffortColors, Spacing, TextStyles } fr
 import { useCopy } from '../../context/CopyContext';
 import { Copy } from '../common/Copy';
 import { MIN_RATED_FOR_RECEIPTS, OfferId, offersOn, Receipts, WallDay } from '../../services/receipts';
+import { moreLine, TurnedUp, turnedUpLine } from '../../services/turnedUp';
 
 // =============================================================================
 // YOUR RECEIPTS (Lab switch `receipts`; docs/voice-and-receipts.md). Three
 // states: a month, "suspiciously comfortable", and too early. Everything it
 // says is decided in services/receipts.ts. Mockup:
-// https://claude.ai/artifact/D4M8aUfpeyAuEWDt9b47gX. "Turned it up" is a
-// second pass and isn't here yet.
+// https://claude.ai/artifact/D4M8aUfpeyAuEWDt9b47gX. "Turned it up" is
+// services/turnedUp.ts.
 // =============================================================================
 
 interface Props {
   receipts: Receipts;
+  turnedUp: TurnedUp;
   userId: string;
   today: string;
   /** The words for a start rated 1 / 2 / 3: the wall's key. */
@@ -26,7 +28,7 @@ interface Props {
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const dismissedKey = (userId: string) => `receipts_not_this_week:${userId}`;
 
-export const ReceiptsCard: React.FC<Props> = ({ receipts, userId, today, words, onOffer }) => {
+export const ReceiptsCard: React.FC<Props> = ({ receipts, turnedUp, userId, today, words, onOffer }) => {
   const t = useCopy();
   const { state, headline, sub, wall, rated, findings, hardStarts, offers } = receipts;
   const monthName = new Date(`${today}T12:00:00`).toLocaleDateString(undefined, { month: 'long' });
@@ -114,6 +116,26 @@ export const ReceiptsCard: React.FC<Props> = ({ receipts, userId, today, words, 
             <Copy id="receipts.findings.window" style={styles.small}>
               From your ratings over the last 90 days.
             </Copy>
+          </View>
+        </>
+      ) : null}
+
+      {state !== 'early' && turnedUp.count > 0 ? (
+        <>
+          <View style={styles.rule} />
+          <View style={styles.turnedUp}>
+            <Copy id="receipts.up.title" style={styles.sectionTitle} accessibilityRole="header">
+              Turned it up
+            </Copy>
+            <Text style={styles.turnedUpText}>{turnedUpLine(turnedUp.count)}</Text>
+            <View style={styles.chips}>
+              {turnedUp.chips.map((c) => (
+                <View key={c.key} style={[styles.chip, { backgroundColor: AppColors[c.app] + '1F' }]}>
+                  <Text style={styles.chipText}>{c.text}</Text>
+                </View>
+              ))}
+              {turnedUp.more > 0 ? <Text style={styles.chipMore}>{moreLine(turnedUp.more)}</Text> : null}
+            </View>
           </View>
         </>
       ) : null}
@@ -212,6 +234,13 @@ const styles = StyleSheet.create({
   finding: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
   findingText: { ...TextStyles.callout, flex: 1, color: Colors.dark },
+
+  turnedUp: { gap: 12 },
+  turnedUpText: { ...TextStyles.callout, color: Colors.dark },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
+  chip: { maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16 },
+  chipText: { ...TextStyles.footnote, color: Colors.dark },
+  chipMore: { ...TextStyles.footnote, color: Colors.gray },
 
   hardRow: {
     flexDirection: 'row',

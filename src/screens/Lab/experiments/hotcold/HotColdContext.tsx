@@ -1,3 +1,4 @@
+import { phoneLocale } from '../../../../utils/locale';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -79,14 +80,6 @@ export const useHotCold = (): HotColdContextValue => {
 };
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-const phoneLocale = (): string | undefined => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().locale;
-  } catch {
-    return undefined;
-  }
-};
 
 export const HotColdProvider: React.FC<{
   userId: string;

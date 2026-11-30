@@ -39,8 +39,13 @@ import { useLab } from '../../hooks/useLab';
 import { useVoice } from '../../hooks/useVoice';
 import { START_LEVELS } from '../../constants/resistance';
 import { buildReceipts, OfferId, ratedSessions, RatedSession } from '../../services/receipts';
+import { defaultUnit } from '../../services/hotcoldMath';
+import { phoneLocale } from '../../utils/locale';
+import { buildTurnedUp } from '../../services/turnedUp';
+import type { HotColdSession, TempUnit } from '../../types/hotcold';
+import type { AvoidanceTask } from '../../types/avoidance';
 import { DEFAULT_VOICE } from '../../services/voice';
-import { listHotColdSessions } from '../../services/labHotCold';
+import { getHotColdPrefs, listHotColdSessions } from '../../services/labHotCold';
 import { listAvoidanceTasks } from '../../services/labAvoidance';
 import { FrictionCard } from '../../components/progress/FrictionCard';
 import { PhaseHighlightCard } from '../../components/progress/PhaseHighlightCard';
@@ -81,6 +86,11 @@ export const ProgressRedesignScreen: React.FC = () => {
   const receiptsOn = useLab('receipts');
   const voice = useVoice();
   const [receiptSessions, setReceiptSessions] = useState<RatedSession[] | null>(null);
+  const [receiptExtras, setReceiptExtras] = useState<{
+    hotCold: HotColdSession[];
+    avoidance: AvoidanceTask[];
+    tempUnit: TempUnit;
+  } | null>(null);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -97,7 +107,7 @@ export const ProgressRedesignScreen: React.FC = () => {
     inFlight.current = true;
     const version = getProgressVersion();
     try {
-      const [appData, allLogs, hotCold, avoidance] = await Promise.all([
+      const [appData, allLogs, hotCold, avoidance, hotColdPrefs] = await Promise.all([
         loadHomeAppData(user.uid, { mealsDays: historyDays('sixMonths') }),
         getCompletionLogs(user.uid),
         // A failed read here costs those sessions on the card, not the screen.
@@ -107,6 +117,9 @@ export const ProgressRedesignScreen: React.FC = () => {
         receiptsOn
           ? listAvoidanceTasks(user.uid).catch((e) => (console.warn('Receipts: no Avoidance', e), []))
           : [],
+        receiptsOn
+          ? getHotColdPrefs(user.uid, phoneLocale()).catch((e) => (console.warn('Receipts: no Hot & Cold unit', e), null))
+          : null,
       ]);
       // One read of the check-ins serves the friction card and the calendar.
       const byDay = appSessionsByDay(appData, allLogs);
@@ -115,6 +128,9 @@ export const ProgressRedesignScreen: React.FC = () => {
       setLogs(allLogs);
       setSessionDays(byDay);
       setFriction(buildFrictionOverview(allLogs, getTodayString()));
+      setReceiptExtras(
+        receiptsOn ? { hotCold, avoidance, tempUnit: hotColdPrefs?.unit ?? defaultUnit(phoneLocale()) } : null
+      );
       setReceiptSessions(receiptsOn ? ratedSessions({ logs: allLogs, hotCold, avoidance }) : null);
       setError(false);
       stamp.current = { userId: user.uid, at: Date.now(), version };
@@ -170,6 +186,24 @@ export const ProgressRedesignScreen: React.FC = () => {
         : null,
     [receiptsOn, receiptSessions, apps, voice, startWords]
   );
+  const turnedUp = useMemo(
+    () =>
+      apps && receiptExtras
+        ? buildTurnedUp({
+            today: apps.today,
+            meditate: apps.meditateSessions,
+            hotCold: receiptExtras.hotCold,
+            tempUnit: receiptExtras.tempUnit,
+            workouts: apps.workoutSessions,
+            exercisesById: apps.exercisesById,
+            weightUnit: apps.unit,
+            avoidance: receiptExtras.avoidance,
+            sessionDays,
+            goals: { meditate: apps.meditateGoal, workouts: apps.workoutsGoal },
+          })
+        : null,
+    [apps, receiptExtras, sessionDays]
+  );
   const onOffer = (id: OfferId) => {
     if (id === 'goal') setGoalsOpen(true);
     else navigation.dispatch(CommonActions.navigate({ name: id === 'sit' ? 'MeditateApp' : 'AvoidanceApp' }));
@@ -211,9 +245,10 @@ export const ProgressRedesignScreen: React.FC = () => {
           </View>
         ) : (
           <>
-            {receipts && user ? (
+            {receipts && turnedUp && user ? (
               <ReceiptsCard
                 receipts={receipts}
+                turnedUp={turnedUp}
                 userId={user.uid}
                 today={apps.today}
                 words={startWords}
