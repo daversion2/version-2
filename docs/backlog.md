@@ -611,7 +611,8 @@ users when profiles went owner-only.
 ## Features
 
 **Your voice + your receipts: try them in the Lab** *(added 2026-11-30; built 2026-11-29)*
-Spec and what got built: `docs/voice-and-receipts.md`. Admin → Lab switches
+2d03eee, live OTA iOS 01a22a17-d687-78d4, Android 01a22a17-d687-7da0. Spec and
+what got built: `docs/voice-and-receipts.md`. Admin → Lab switches
 **Your voice** and **Your receipts**. Not checked on screen (ask before
 `ui-verify`). Founder to decide: the icon, the headline's second line, a Today
 invite for existing users, and whether Avoidance uses the words. Then step 6,
