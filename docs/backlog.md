@@ -621,7 +621,8 @@ default, save), the onboarding screens, the start sheet, the rating sheet, all
 three receipts states. Not seen: the Lab switches themselves, saving from
 onboarding, real ratings on the card, the toast, Close out the day, Hot & Cold,
 the comeback pop-up. "Turned
-it up" (step 6) added 2026-11-29, 647c49a, OTA iOS 01a22a34-5b14-72e2, Android 01a22a34-5b14-7d61, not checked on screen.
+it up" (step 6) added 2026-11-29, 647c49a, OTA iOS 01a22a34-5b14-72e2, Android 01a22a34-5b14-7d61, seen in the
+simulator the same day with sample data.
 Founder to decide: the icon, the headline's second line, a Today invite for
 existing users, and whether Avoidance uses the words.
 
