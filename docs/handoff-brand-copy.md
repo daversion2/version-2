@@ -151,6 +151,11 @@ final call to action.
 Decided for later, not now: the clean App Store/ads tagline; Comfort Inc.;
 visual identity; pricing and merch; making the toasts live-editable (Admin).
 
+## Next feature (after the copy changes)
+
+`docs/voice-and-receipts.md`: name your voice, choose your rating words, and
+the receipts Progress card. Build in the Lab, in the order the spec gives.
+
 ## How to ship
 
 1. `git fetch origin claude/exciting-euler-ibwaug && git merge origin/claude/exciting-euler-ibwaug` on `main`.

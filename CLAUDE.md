@@ -292,6 +292,8 @@ They ship over the air like any other change.
 - `docs/brand.md` — brand and voice (2026-11-27): "Do hard shit most of the time",
   "the pull" (of comfort) as the enemy, override as the move, the voice rules. Write new copy
   to it. The founder edits the live version in a Claude doc; this file is a synced copy
+- `docs/voice-and-receipts.md` — spec (2026-11-30): name your voice + choose your rating
+  words (approved presets), and the effort-based Progress card. Not built yet
 - `.maestro/README.md`, `.claude/skills/ui-test/SKILL.md`
 
 **Personal, not in the repo:** `docs/todo.md` is the user's own running notes
