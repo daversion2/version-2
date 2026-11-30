@@ -386,11 +386,11 @@ and uncomment them to fix it.
 ## Next (pre-launch)
 
 **Deploy the website's brand copy** *(added 2026-11-28)*
-Committed in 8871d66, plus Meals taken off the site (subhead, card, app strip,
-hero eyebrow) once Meals was hidden; not deployed (founder: not yet). When ready:
-`firebase deploy --only hosting`. Still open on the site: the hero headline
-(waiting for the clean tagline) and a "Get help" row on `support.html` (needs
-a support email).
+Committed in 8871d66 and 7f07e4f (support-page "Get help" row with
+jonny@neuro-nudge.net; "meals" off the "What you track" card). The founder said
+yes to deploying on 2026-11-29, but the Firebase login had expired: run
+`firebase login --reauth`, then `firebase deploy --only hosting`. Still open on
+the site: the hero headline (founder, 2026-11-29: wait for the clean tagline).
 
 **Full-codebase review: 36 verified findings, in three batches** *(added 2026-11-21)*
 Ten agents reviewed the codebase in five areas; a skeptic per area tried to
@@ -883,6 +883,11 @@ hard thing anyway.", what the app tracks and the one question it asks
 (founder's copy, keys `onboarding.intro.*`). "Just take me to the app" moved
 to it. Onboarding is eight screens now; the pull is still named first on
 screen 2.
+
+**Hot & Cold timer line matches its bell** *(2026-11-29, 7f07e4f, live OTA iOS 01a22a0b-c522-7550, Android 01a22a0b-c522-7cce; not checked on screen)*
+Past the target it says "Past your {time}. Time to get out." (was "Get out when
+you're ready."). The rest of `docs/handoff-brand-copy.md` was checked against
+the code the same day: every app change is in.
 
 **Meals and Craving Crusher hidden from everyone** *(2026-11-28, d4b21a9, live OTA iOS 01a22364-14c4-70b4, Android 01a22364-14c4-73d3; not checked on screen)*
 Founder's call: not deleted, hidden for all accounts, admins too. One list in

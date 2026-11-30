@@ -22,7 +22,8 @@ disagree, the doc wins; ask the founder.*
 4. Backlog: founder to switch off four notification rules (top of
    `docs/backlog.md` → Now); "bring app copy in line with the brand" (Later).
 
-Nothing in the app has been changed yet. All work so far is on branch
+**Update 2026-11-29: the code changes below are done (see `docs/backlog.md`).**
+When this was written nothing in the app had changed. All work was on branch
 `claude/exciting-euler-ibwaug`; merge it into `main` first.
 
 ## Changes to make in code
