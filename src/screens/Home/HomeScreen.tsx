@@ -58,6 +58,22 @@ import { PushOptInModal } from '../../components/common/PushOptInModal';
 import { registerForPushNotifications } from '../../services/notifications';
 import { useVoice } from '../../hooks/useVoice';
 import { shouldInviteVoice, VOICE_INVITE, wordFor } from '../../services/voice';
+import {
+  afterArgument,
+  asksLineAfter,
+  hasArgument,
+  listArgumentsOn,
+  missedPlanApp,
+  planArgument,
+  SaidLine,
+  saveArgument,
+  VoiceLineApp,
+  voiceLineApp,
+  weeklyArgument,
+} from '../../services/voiceLines';
+import { MissedPlanCard } from '../../components/voice/MissedPlanCard';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { asLevel } from '../../constants/resistance';
 import { VoiceInviteCard } from '../../components/voice/VoiceInviteCard';
 import { appRatedDays, keepGoingEcho, mealsDayEcho, overrideEcho, pairEcho } from '../../services/overrideEcho';
 import { buildCheckinInput, CheckinMode, CheckinRating, checkinModeFor } from '../../services/checkinRating';
@@ -149,6 +165,8 @@ interface QuickLogTarget {
   mode: CheckinMode;
   /** The override tapped on the app's Start, when it was. */
   override?: number;
+  /** What the voice said was picked at the start, so the sheet doesn't ask again. */
+  lineSaid?: boolean;
   /** Meals: whether the day closed on target. */
   onTarget?: boolean;
 }
@@ -631,8 +649,16 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         sessionId: pendingFinish.sessionId,
         mode: checkinModeFor(appId, pendingFinish.override, pendingFinish.date, getTodayString()),
         override: pendingFinish.override,
+        // Done it had no start sheet to say it on. A live start is looked up below.
+        lineSaid: !!asLevel(pendingFinish.override),
         onTarget: pendingFinish.onTarget,
       });
+      const { sessionId, override } = pendingFinish;
+      if (user && sessionId && asksLineAfter(override, false)) {
+        hasArgument(user.uid, sessionId).then((said) => {
+          if (!said) setQuickLog((cur) => (cur?.sessionId === sessionId ? { ...cur, lineSaid: false } : cur));
+        });
+      }
     }, 500);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -686,7 +712,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     input: PracticeCompletionInput,
     appId: TodayAppId,
     sessionId?: string,
-    onTarget?: boolean
+    onTarget?: boolean,
+    said?: SaidLine | null
   ) => {
     if (!user) return;
     const { difficulty } = input;
@@ -696,6 +723,14 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     // and shows the error — the follow-up celebration work below stays best-effort.
     const { logId, pointsEarned, streakBefore, firstTry, backdated, date, willpower: updateResult } =
       await rateAppSession(user.uid, appId, { ...input, sessionId });
+    // What the voice said, if it was picked on the sheet. Never shared with the pod.
+    const lineApp = voiceLineApp(appId);
+    if (said && lineApp) {
+      saveArgument(
+        user.uid,
+        afterArgument({ ...said, app: lineApp, now: new Date(), id: sessionId ?? logId, date, level: input.resistance })
+      );
+    }
     // Into the pod, if in one (docs/pods.md). Best-effort and not awaited: a
     // pod hiccup must never get in the way of the rating itself. The toast
     // says "Shared with your pod" only once this has actually succeeded.
@@ -968,6 +1003,42 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       onPress: () => rootNav.navigate('AvoidanceApp'),
     });
   }
+  // Yesterday's plan, when it didn't happen (docs/voice-lines.md): asked once,
+  // the next time Today opens. Checked once a day, when the day's sessions are in.
+  const [missedPlan, setMissedPlan] = useState<{ app: VoiceLineApp; date: string } | null>(null);
+  const missedPlanDayRef = useRef<string | null>(null);
+  const missedPlanKey = user ? `missed_plan_asked:${user.uid}` : '';
+  useEffect(() => {
+    if (!user || !dash || !logsReady) return;
+    const yesterday = addDays(todayStr, -1);
+    const checked = `${user.uid}:${todayStr}`;
+    if (missedPlanDayRef.current === checked) return;
+    missedPlanDayRef.current = checked;
+    setMissedPlan(null);
+    (async () => {
+      if ((await AsyncStorage.getItem(missedPlanKey)) === yesterday) return;
+      const plan = await getPlanForToday(user.uid, yesterday);
+      const app = voiceLineApp(plan?.appId);
+      if (!plan || !app || isPlanDone(plan, nudgeLogs, yesterday)) return;
+      const missed = missedPlanApp({
+        planApp: app,
+        sessionDates: dash[app].activeDates,
+        yesterday,
+        said: await listArgumentsOn(user.uid, yesterday),
+        hiddenApps,
+      });
+      if (missed) setMissedPlan({ app: missed, date: yesterday });
+    })().catch((e) => console.warn('Missed plan check failed:', e));
+    // Once a day; later changes to what it reads don't bring it back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, dash, logsReady, todayStr]);
+  /** Answered or closed: not asked about again. The card says its reply for a moment, then goes. */
+  const settleMissedPlan = () => {
+    if (!missedPlan) return;
+    AsyncStorage.setItem(missedPlanKey, missedPlan.date).catch(() => {});
+    setTimeout(() => setMissedPlan(null), 4000);
+  };
+
   const planOpen = !!todaysPlan && !isPlanDone(todaysPlan, nudgeLogs, todayStr);
   // Last night's plan names an app (since 2026-11-20): Today's card can start it.
   const planRoute = planOpen && todaysPlan?.appId ? TODAY_APPS.find((a) => a.id === todaysPlan.appId)?.route : undefined;
@@ -1016,14 +1087,14 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const explainRating = logsReady && shouldExplainRating(userProfile, nudgeLogs);
 
   // The sheet's last answer is the save (components/homeRedesign/RateSheet, services/checkinRating).
-  const rateQuickLog = async (answers: CheckinRating, values: Record<string, number>) => {
+  const rateQuickLog = async (answers: CheckinRating, values: Record<string, number>, said: SaidLine | null) => {
     if (!quickLog) return;
     // Started in the app: the override came back with the session.
     const rating = quickLog.mode === 'afterStart' ? { ...answers, override: quickLog.override } : answers;
     const input = buildCheckinInput(quickLog.mode, rating, values, quickLog.initialValues, quickLog.date);
     if (quickLog.extraMetrics) input.metrics = { ...quickLog.extraMetrics, ...input.metrics };
     try {
-      await handleAppRated(input, quickLog.appId, quickLog.sessionId, quickLog.onTarget);
+      await handleAppRated(input, quickLog.appId, quickLog.sessionId, quickLog.onTarget, said);
       // The explainer is about the session ratings; a Meals day doesn't use it up.
       if (explainRating && quickLog.mode !== 'meals' && user) {
         markScreenIntroSeen(user.uid, 'rating')
@@ -1073,6 +1144,25 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           top={
             <>
               <RuleBanner rule={ruleBannerRule} onDismiss={dismissRuleBanner} />
+              {missedPlan ? (
+                <MissedPlanCard
+                  app={missedPlan.app}
+                  voiceName={voice?.name}
+                  onSaid={(said) => {
+                    if (!user) return;
+                    saveArgument(
+                      user.uid,
+                      planArgument({ ...said, app: missedPlan.app, now: new Date(), date: missedPlan.date })
+                    );
+                    settleMissedPlan();
+                  }}
+                  onRealReason={settleMissedPlan}
+                  onClose={() => {
+                    settleMissedPlan();
+                    setMissedPlan(null);
+                  }}
+                />
+              ) : null}
               {voiceInvite ? (
                 <VoiceInviteCard
                   onOpen={() => {
@@ -1238,7 +1328,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       <SkipReviewSheet
         visible={skipReviewVisible}
         review={skipReview}
-        onAnswer={async (item, reasonId) => {
+        onAnswer={async (item, reasonId, said) => {
           if (!user || !skipReview) return;
           await saveSkipReason(user.uid, {
             habitId: item.habitId,
@@ -1246,6 +1336,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             missedCount: item.missed,
             reasonId,
           });
+          const app = voiceLineApp(item.habitId);
+          if (said && app) {
+            saveArgument(user.uid, weeklyArgument({ ...said, app, now: new Date(), weekStart: skipReview.weekStart }));
+          }
         }}
         onDismiss={async () => {
           const week = skipReview?.weekStart;
@@ -1283,6 +1377,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         initialValues={quickLog?.initialValues ?? {}}
         note={quickLog?.note}
         explain={explainRating}
+        startLevel={quickLog?.override}
+        lineSaid={quickLog?.lineSaid}
         onRate={rateQuickLog}
         onCancel={() => setQuickLog(null)}
       />

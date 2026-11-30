@@ -1,5 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { BorderRadius, Colors, Spacing, TextStyles } from '../../constants/theme';
@@ -18,6 +29,9 @@ import { asksStart, CheckinMode, CheckinRating } from '../../services/checkinRat
 import { useCopy } from '../../context/CopyContext';
 import { useVoice } from '../../hooks/useVoice';
 import { wordFor } from '../../services/voice';
+import type { VoiceLineId } from '../../data/voiceLines';
+import { asksLineAfter, cleanSaid, SaidLine, voiceInline } from '../../services/voiceLines';
+import { LineChips } from '../voice/LineChips';
 import { RatingExplainer } from '../home/RatingExplainer';
 import { OverrideInfoButton } from '../home/OverrideInfoButton';
 
@@ -51,8 +65,12 @@ interface Props {
   note?: string | null;
   /** First rating ever: explain the questions once (RatingExplainer). */
   explain?: boolean;
-  /** The last answer is the save. Throwing keeps the sheet open. */
-  onRate: (rating: CheckinRating, values: Record<string, number>) => Promise<void>;
+  /** The start, when it was tapped on the app's Start. */
+  startLevel?: number;
+  /** A line was already picked at the start, so it isn't asked again (docs/voice-lines.md). */
+  lineSaid?: boolean;
+  /** The last answer is the save, with what the voice said if it was picked. Throwing keeps the sheet open. */
+  onRate: (rating: CheckinRating, values: Record<string, number>, said: SaidLine | null) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -68,6 +86,8 @@ export const RateSheet: React.FC<Props> = ({
   initialValues,
   note,
   explain,
+  startLevel,
+  lineSaid = true,
   onRate,
   onCancel,
 }) => {
@@ -79,6 +99,8 @@ export const RateSheet: React.FC<Props> = ({
   const [step, setStep] = useState<Step>(firstStep(mode));
   const [override, setOverride] = useState<number | undefined>(undefined);
   const [saving, setSaving] = useState<number | null>(null);
+  const [line, setLine] = useState<VoiceLineId | null>(null);
+  const [lineText, setLineText] = useState('');
 
   // Fresh each time it opens.
   useEffect(() => {
@@ -87,15 +109,20 @@ export const RateSheet: React.FC<Props> = ({
       setStep(firstStep(mode));
       setOverride(undefined);
       setSaving(null);
+      setLine(null);
+      setLineText('');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
+
+  // Only after a start that took something, and only if it wasn't said then.
+  const asksLine = step === 'keepGoing' && asksLineAfter(override ?? startLevel, lineSaid);
 
   const save = async (rating: CheckinRating, level: number) => {
     if (saving !== null) return;
     setSaving(level);
     try {
-      await onRate(rating, values);
+      await onRate(rating, values, asksLine ? cleanSaid(line, lineText) : null);
     } catch {
       // The caller has already said what went wrong; let them try again.
       setSaving(null);
@@ -144,7 +171,7 @@ export const RateSheet: React.FC<Props> = ({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
-      <View style={styles.backdrop}>
+      <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable style={styles.dismiss} onPress={onCancel} accessibilityLabel={t('today.quick.cancel', 'Cancel')} />
         <View
           style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, Spacing.md) + Spacing.md }]}
@@ -155,95 +182,114 @@ export const RateSheet: React.FC<Props> = ({
             <OverrideInfoButton />
           </View>
 
-          <View style={styles.head}>
-            <View style={[styles.check, { backgroundColor: appColor }]}>
-              <Ionicons name="checkmark" size={30} color={Colors.white} />
-            </View>
-            <Text style={styles.app}>{note ? `${habitName} · ${note}` : habitName}</Text>
-            <Text style={[styles.kicker, { color: appColor }]}>{kicker}</Text>
-            <Text style={styles.question} accessibilityRole="header">
-              {question}
-            </Text>
-          </View>
-
-          {explain && mode !== 'meals' && step === firstStep(mode) && <RatingExplainer />}
-
-          {chosen && step === 'keepGoing' && (
-            <TouchableOpacity
-              style={styles.chosen}
-              onPress={() => setStep('override')}
-              disabled={saving !== null}
-              accessibilityRole="button"
-              accessibilityLabel={t('today.rate.change', 'Change getting started, {level}', { level: String(chosen.value) })}
-            >
-              <Text style={styles.chosenText} numberOfLines={1}>
-                {t('today.rate.start.short', 'Getting started')} {chosen.value} ·{' '}
-                {startText(chosen)}
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+          >
+            <View style={styles.head}>
+              <View style={[styles.check, { backgroundColor: appColor }]}>
+                <Ionicons name="checkmark" size={30} color={Colors.white} />
+              </View>
+              <Text style={styles.app}>{note ? `${habitName} · ${note}` : habitName}</Text>
+              <Text style={[styles.kicker, { color: appColor }]}>{kicker}</Text>
+              <Text style={styles.question} accessibilityRole="header">
+                {question}
               </Text>
-              <Text style={[styles.chosenChange, { color: appColor }]}>{t('today.rate.changeShort', 'Change')}</Text>
-            </TouchableOpacity>
-          )}
+            </View>
 
-          {shown.length > 0 && (
-            <View style={styles.fields}>
-              {shown.map((f, i) => (
-                <View key={f.key} style={[styles.field, i < shown.length - 1 && styles.fieldDivider]}>
-                  <Text style={styles.fieldLabel} numberOfLines={1}>
-                    {f.label}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.stepBtn}
-                    onPress={() => setValues((v) => ({ ...v, [f.key]: stepMetric(f, v[f.key], -1) }))}
-                    accessibilityLabel={t('today.quick.less', 'Less {label}', { label: f.label })}
-                  >
-                    <Text style={styles.stepGlyph}>−</Text>
-                  </TouchableOpacity>
-                  <Text style={styles.fieldValue}>{formatMetricValue(f, values[f.key])}</Text>
-                  <TouchableOpacity
-                    style={styles.stepBtn}
-                    onPress={() => setValues((v) => ({ ...v, [f.key]: stepMetric(f, v[f.key], 1) }))}
-                    accessibilityLabel={t('today.quick.more', 'More {label}', { label: f.label })}
-                  >
-                    <Text style={styles.stepGlyph}>+</Text>
-                  </TouchableOpacity>
-                </View>
+            {explain && mode !== 'meals' && step === firstStep(mode) && <RatingExplainer />}
+
+            {chosen && step === 'keepGoing' && (
+              <TouchableOpacity
+                style={styles.chosen}
+                onPress={() => setStep('override')}
+                disabled={saving !== null}
+                accessibilityRole="button"
+                accessibilityLabel={t('today.rate.change', 'Change getting started, {level}', { level: String(chosen.value) })}
+              >
+                <Text style={styles.chosenText} numberOfLines={1}>
+                  {t('today.rate.start.short', 'Getting started')} {chosen.value} ·{' '}
+                  {startText(chosen)}
+                </Text>
+                <Text style={[styles.chosenChange, { color: appColor }]}>{t('today.rate.changeShort', 'Change')}</Text>
+              </TouchableOpacity>
+            )}
+
+            {shown.length > 0 && (
+              <View style={styles.fields}>
+                {shown.map((f, i) => (
+                  <View key={f.key} style={[styles.field, i < shown.length - 1 && styles.fieldDivider]}>
+                    <Text style={styles.fieldLabel} numberOfLines={1}>
+                      {f.label}
+                    </Text>
+                    <TouchableOpacity
+                      style={styles.stepBtn}
+                      onPress={() => setValues((v) => ({ ...v, [f.key]: stepMetric(f, v[f.key], -1) }))}
+                      accessibilityLabel={t('today.quick.less', 'Less {label}', { label: f.label })}
+                    >
+                      <Text style={styles.stepGlyph}>−</Text>
+                    </TouchableOpacity>
+                    <Text style={styles.fieldValue}>{formatMetricValue(f, values[f.key])}</Text>
+                    <TouchableOpacity
+                      style={styles.stepBtn}
+                      onPress={() => setValues((v) => ({ ...v, [f.key]: stepMetric(f, v[f.key], 1) }))}
+                      accessibilityLabel={t('today.quick.more', 'More {label}', { label: f.label })}
+                    >
+                      <Text style={styles.stepGlyph}>+</Text>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            <View style={styles.ratings}>
+              {levels.map((level) => (
+                <TouchableOpacity
+                  key={`${step}-${level.value}`}
+                  style={[styles.rating, saving === level.value && { backgroundColor: appColor }]}
+                  onPress={() => pick(level.value)}
+                  disabled={saving !== null}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${level.value}, ${levelText(level)}.`}
+                >
+                  {saving === level.value ? (
+                    <ActivityIndicator color={Colors.white} />
+                  ) : (
+                    <>
+                      <Text style={styles.ratingNumber}>{level.value}</Text>
+                      <Text style={styles.ratingCaption} numberOfLines={2} adjustsFontSizeToFit={!!voice} minimumFontScale={0.8}>
+                        {levelText(level)}
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
               ))}
             </View>
-          )}
-
-          <View style={styles.ratings}>
-            {levels.map((level) => (
-              <TouchableOpacity
-                key={`${step}-${level.value}`}
-                style={[styles.rating, saving === level.value && { backgroundColor: appColor }]}
-                onPress={() => pick(level.value)}
-                disabled={saving !== null}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={`${level.value}, ${levelText(level)}.`}
-              >
-                {saving === level.value ? (
-                  <ActivityIndicator color={Colors.white} />
-                ) : (
-                  <>
-                    <Text style={styles.ratingNumber}>{level.value}</Text>
-                    <Text style={styles.ratingCaption} numberOfLines={2} adjustsFontSizeToFit={!!voice} minimumFontScale={0.8}>
-                      {levelText(level)}
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            ))}
-          </View>
-          <Text style={styles.hint}>
-            {step === 'override'
-              ? t('today.rate.hint.start', 'Rate the start, not the session. Then: how hard it was to keep going.')
-              : lastStep
-                ? t('today.rate.hint.save', 'Tap one to save.')
-                : ''}
-          </Text>
+            {asksLine ? (
+              <LineChips
+                question={t('voiceLines.after.question', 'What did {name} say?', { name: voiceInline(voice?.name) })}
+                line={line}
+                text={lineText}
+                onLine={setLine}
+                onText={setLineText}
+              />
+            ) : null}
+            <Text style={styles.hint}>
+              {step === 'override'
+                ? t('today.rate.hint.start', 'Rate the start, not the session. Then: how hard it was to keep going.')
+                : lastStep
+                  ? asksLine
+                    ? t('today.rate.hint.saveNumbers', 'Tap 1, 2 or 3 to save.')
+                    : t('today.rate.hint.save', 'Tap one to save.')
+                  : ''}
+            </Text>
+          </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
@@ -258,7 +304,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: Spacing.sm,
     gap: 20,
+    maxHeight: '94%',
+    flexShrink: 1,
   },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  content: { gap: 20 },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: Colors.separator },
   info: { position: 'absolute', top: Spacing.md, right: Spacing.md, zIndex: 1 },
   head: { alignItems: 'center', gap: Spacing.sm, paddingTop: Spacing.xs },

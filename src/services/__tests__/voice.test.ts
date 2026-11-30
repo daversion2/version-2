@@ -150,6 +150,6 @@ describe('privacy', () => {
   // nothing that shares with one may read the voice.
   it.each(['pods.ts', 'podMath.ts', 'notifications.ts', 'reminderCopy.ts'])('%s never reads it', (file) => {
     const source = readFileSync(join(__dirname, '..', file), 'utf8');
-    expect(source).not.toMatch(/services\/voice|\.\/voice'|useVoice|\.voice\b/);
+    expect(source).not.toMatch(/services\/voice|\.\/voiceLines|\.\/voice'|useVoice|\.voice\b/);
   });
 });

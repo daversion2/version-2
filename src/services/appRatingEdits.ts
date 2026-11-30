@@ -1,6 +1,7 @@
 import { collection, deleteDoc, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { deleteCompletionLog } from './progress';
+import { removeArgument } from './voiceLines';
 import { unsharePodRating } from './pods';
 import type { CompletionLog } from '../types';
 
@@ -20,6 +21,8 @@ export const removeRating = async (userId: string, logId: string): Promise<void>
   const mirrors = await getDocs(query(logsRef(userId), where('mirror_of', '==', logId)));
   await Promise.all(mirrors.docs.map((d) => deleteDoc(doc(db, 'users', userId, 'completionLogs', d.id))));
   await deleteCompletionLog(userId, logId);
+  // What the voice said about it, when the rating had no session (services/voiceLines.ts).
+  removeArgument(userId, logId);
   // Out of the pod too (docs/pods.md), or podmates keep seeing a session that's
   // gone. Best-effort: the rating is already deleted.
   try {
@@ -31,6 +34,7 @@ export const removeRating = async (userId: string, logId: string): Promise<void>
 
 /** Every rating of this session. */
 export const removeSessionRatings = async (userId: string, sessionId: string): Promise<void> => {
+  removeArgument(userId, sessionId);
   const ratings = await getDocs(query(logsRef(userId), where('session_id', '==', sessionId)));
   for (const rating of ratings.docs) await removeRating(userId, rating.id);
 };

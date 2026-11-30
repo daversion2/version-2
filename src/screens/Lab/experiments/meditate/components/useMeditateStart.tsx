@@ -39,7 +39,7 @@ export const useMeditateStart = (navigation: Pick<NativeStackNavigationProp<Medi
   const { begin, session, discardSession, recordFinished, closeAndCheckOff, userId } = useMeditate();
   const t = useCopy();
   // Do it asks the override first; its answer is what starts the session.
-  const overrideStart = useOverrideStart('Meditate', MEDITATE_ACCENT);
+  const overrideStart = useOverrideStart('meditate', 'Meditate', MEDITATE_ACCENT);
   const [starting, setStarting] = useState(false);
   const [past, setPast] = useState<{ mode: MeditateMode; minutes: number } | null>(null);
   const [savingPast, setSavingPast] = useState(false);
@@ -49,13 +49,14 @@ export const useMeditateStart = (navigation: Pick<NativeStackNavigationProp<Medi
       session?.endedAt ? 'MeditateDone' : session?.style === 'guided' ? 'MeditateGuided' : 'MeditateSession'
     );
 
-  const start = async (plan: StartPlan, override: number) => {
+  /** The new session's id, or undefined if it couldn't start. */
+  const start = async (plan: StartPlan, override: number): Promise<string | undefined> => {
     setStarting(true);
     try {
-      await begin({ ...plan, override });
+      const { id } = await begin({ ...plan, override });
       if (plan.guided) {
         navigation.navigate('MeditateGuided');
-        return;
+        return id;
       }
       navigation.navigate('MeditateSession');
       if (plan.mode === 'nsdr' && plan.nsdrLink) {
@@ -66,9 +67,11 @@ export const useMeditateStart = (navigation: Pick<NativeStackNavigationProp<Medi
           )
         );
       }
+      return id;
     } catch (e) {
       console.warn('Meditate: could not start:', e);
       showAlert(t('meditate.start.fail.title', "Couldn't start"), t('meditate.start.fail.message', 'Something went wrong. Try again.'));
+      return undefined;
     } finally {
       setStarting(false);
     }

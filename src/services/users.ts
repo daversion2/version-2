@@ -273,6 +273,8 @@ export const USER_SUBCOLLECTIONS = [
   'shownTidbits',
   'tomorrowPlans',
   'whyProfile',
+  'overrideStarts',
+  'voiceLines',
   // The micro-apps (services/lab*.ts)
   'lab_meditate_sessions',
   'lab_meditate_prefs',

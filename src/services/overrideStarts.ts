@@ -1,5 +1,6 @@
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
+import { removeArgument } from './voiceLines';
 import { asLevel } from '../constants/resistance';
 import { toLocalDateString } from '../utils/date';
 
@@ -51,6 +52,8 @@ export const recordAbandonedStart = async (
   session: { id: string; override?: number; startedAt: string } | null | undefined
 ): Promise<void> => {
   if (!session) return;
+  // What the voice said at this start goes with it (services/voiceLines.ts).
+  removeArgument(userId, session.id);
   const start = abandonedStart(appId, session, new Date());
   if (!start) return;
   try {

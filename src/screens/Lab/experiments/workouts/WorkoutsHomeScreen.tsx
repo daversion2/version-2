@@ -61,7 +61,7 @@ export const WorkoutsHomeScreen: React.FC<Props> = ({ navigation, route }) => {
   const t = useCopy();
   const today = toLocalDateString(new Date());
   // Every Start asks the override first; its answer is what starts the workout.
-  const overrideStart = useOverrideStart('Workouts', WORKOUTS_ACCENT);
+  const overrideStart = useOverrideStart('workouts', 'Workouts', WORKOUTS_ACCENT);
   const [loggingPast, setLoggingPast] = useState(false);
   const [loggingExercise, setLoggingExercise] = useState(false);
   // The one thing to do now. Not while loading or unloaded: "build your first" would be a false claim.
@@ -127,16 +127,18 @@ export const WorkoutsHomeScreen: React.FC<Props> = ({ navigation, route }) => {
   const startEmpty = () =>
     guardStart(() =>
       overrideStart.ask((override) => {
-        beginSession(undefined, override);
+        const { id } = beginSession(undefined, override);
         navigation.navigate('WorkoutSession');
+        return id;
       })
     );
 
   const startWorkout = (workout: Workout) =>
     guardStart(() =>
       overrideStart.ask((override) => {
-        beginSession(workout, override);
+        const { id } = beginSession(workout, override);
         navigation.navigate('WorkoutSession');
+        return id;
       })
     );
 

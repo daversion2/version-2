@@ -3,6 +3,10 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Fonts, FontSizes, Spacing, BorderRadius } from '../../constants/theme';
 import { SKIP_REASON_GROUPS, getSkipReasonsByKind } from '../../data/skipReasons';
+import { VOICE_LINES } from '../../data/voiceLines';
+import { lineLabel, SaidLine, voiceLineApp, voiceOpening } from '../../services/voiceLines';
+import { useVoice } from '../../hooks/useVoice';
+import { useCopy } from '../../context/CopyContext';
 import { PendingSkipReview, SkipCandidate } from '../../services/skipLogic';
 import { formatRelativeDay } from '../../utils/date';
 import { Copy } from '../common/Copy';
@@ -11,8 +15,8 @@ import { copyText } from '../../services/appCopy';
 interface Props {
   visible: boolean;
   review: PendingSkipReview | null;
-  /** Answer one habit. Resolves before the sheet advances to the next. */
-  onAnswer: (item: SkipCandidate, reasonId: string) => Promise<void> | void;
+  /** Answer one app. Resolves before the sheet advances to the next. `said`: it was the voice. */
+  onAnswer: (item: SkipCandidate, reasonId: string, said?: SaidLine) => Promise<void> | void;
   /** "Not now" — closes out the whole week. */
   onDismiss: () => void;
   /** Every question answered. */
@@ -34,8 +38,10 @@ const dayLabel = (dates: string[]): string => {
  * - The days they DID manage are shown, because the review runs up to a week
  *   after the fact and "forgot" is otherwise the honest answer to "I can't
  *   remember". Jogging memory is the difference between data and noise.
- * - Reasons are grouped into "It was me" / "It was the day" visibly. The split
- *   is the insight the product is built on, so naming it is part of the point.
+ * - Reasons are grouped visibly: what the voice said (docs/voice-lines.md, since
+ *   2026-11-29; "It was me" before that, and still for anything the voice isn't
+ *   asked about) / "It was the day". "No time" is the excuse and "Ran out of
+ *   time" the fact: the user says which.
  * - Dismiss is always available and always final for that week.
  */
 export const SkipReviewSheet: React.FC<Props> = ({
@@ -45,6 +51,8 @@ export const SkipReviewSheet: React.FC<Props> = ({
   onDismiss,
   onComplete,
 }) => {
+  const t = useCopy();
+  const voice = useVoice();
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
 
@@ -58,11 +66,14 @@ export const SkipReviewSheet: React.FC<Props> = ({
   const item = review.items[Math.min(index, review.items.length - 1)];
   const isLast = index >= review.items.length - 1;
 
-  const handlePick = async (reasonId: string) => {
+  // Meals and old habits keep "It was me".
+  const asksVoice = !!voiceLineApp(item.habitId);
+
+  const handlePick = async (reasonId: string, said?: SaidLine) => {
     if (saving) return;
     setSaving(true);
     try {
-      await onAnswer(item, reasonId);
+      await onAnswer(item, reasonId, said);
       if (isLast) onComplete();
       else setIndex((i) => i + 1);
     } finally {
@@ -93,7 +104,29 @@ export const SkipReviewSheet: React.FC<Props> = ({
 
             <Copy id="skipReview.question" style={styles.question}>{'What got in the way?'}</Copy>
 
-            {SKIP_REASON_GROUPS.map((group) => (
+            {asksVoice && (
+              <View style={styles.group}>
+                <Text style={[styles.groupLabel, styles.groupLabelAlone]}>
+                  {t('voiceLines.weekly.said', '{name} said', { name: voiceOpening(voice?.name) })}
+                </Text>
+                <View style={styles.chipWrap}>
+                  {/* "Other" needs typing, and this is one tap. */}
+                  {VOICE_LINES.filter((l) => l.id !== 'other').map((l) => (
+                    <TouchableOpacity
+                      key={l.id}
+                      style={styles.chip}
+                      onPress={() => handlePick(l.skipReasonId, { line: l.id })}
+                      disabled={saving}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={styles.chipText}>{lineLabel({ line: l.id })}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {SKIP_REASON_GROUPS.filter((g) => !(asksVoice && g.kind === 'internal')).map((group) => (
               <View key={group.kind} style={styles.group}>
                 <Text style={styles.groupLabel}>{group.label}</Text>
                 <Text style={styles.groupDesc}>{group.description}</Text>
@@ -166,6 +199,7 @@ const styles = StyleSheet.create({
   },
   group: { marginTop: Spacing.md },
   groupLabel: { fontFamily: Fonts.primaryBold, fontSize: FontSizes.md, color: Colors.dark },
+  groupLabelAlone: { marginBottom: Spacing.sm },
   groupDesc: {
     fontFamily: Fonts.secondary,
     fontSize: FontSizes.xs,

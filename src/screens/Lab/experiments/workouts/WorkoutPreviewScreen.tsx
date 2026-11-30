@@ -29,7 +29,7 @@ export const WorkoutPreviewScreen: React.FC<Props> = ({ navigation, route }) => 
   const { loading, workouts, exercise, exercisesById, prefs, sessions, session, beginSession, discardSession } = useWorkouts();
   const workout = workouts.find((w) => w.id === route.params.workoutId);
   // Start asks the override; its answer is what starts the workout.
-  const overrideStart = useOverrideStart('Workouts', WORKOUTS_ACCENT);
+  const overrideStart = useOverrideStart('workouts', 'Workouts', WORKOUTS_ACCENT);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -71,8 +71,9 @@ export const WorkoutPreviewScreen: React.FC<Props> = ({ navigation, route }) => 
   const start = () => {
     const go = () =>
       overrideStart.ask((override) => {
-        beginSession(workout, override);
+        const { id } = beginSession(workout, override);
         navigation.navigate('WorkoutSession');
+        return id;
       });
     if (!session) return go();
     showChoice(
