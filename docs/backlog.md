@@ -618,21 +618,27 @@ what got built: `docs/voice-and-receipts.md`. Admin → Lab switches
 2026-11-29 on a non-admin test account, switches forced on locally and the
 receipts fed sample data: Settings → Your voice (pick, write your own, back to
 default, save), the onboarding screens, the start sheet, the rating sheet, all
-three receipts states. Not seen: the Lab switches themselves, saving from
-onboarding, real ratings on the card, the toast, Close out the day, Hot & Cold,
-the comeback pop-up. "Turned
+three receipts states. "Turned
 it up" (step 6) added 2026-11-29, 647c49a, OTA iOS 01a22a34-5b14-72e2, Android 01a22a34-5b14-7d61, seen in the
 simulator the same day with sample data. Headline size fixed in f0cb64e,
 OTA iOS 01a22a3a-f2c8-7329, Android 01a22a3a-f2c8-7a63.
 The founder's answers (2026-11-29: no icon, no second headline line, a one-time
-Today invite, Avoidance uses the words) are in e39b1f3 (OTA iOS 01a22a41-b3ea-7f83, Android 01a22a41-b3ea-710f), not checked on
-screen. Next: the founder uses it, then decides on release (check the App Store
+Today invite, Avoidance uses the words) are in e39b1f3 (OTA iOS 01a22a41-b3ea-7f83, Android 01a22a41-b3ea-710f).
+Checked in the simulator again 2026-11-29 (same account): the Today invite,
+saving from Settings and onboarding, real ratings on the card, the toast, Close
+out the day, Hot & Cold, and the voice report's early and full versions. That
+found the toast cutting off the words and "+14 more" not matching "36 times":
+both fixed in 1dc07d4 (OTA iOS 01a22ab9-5334-7ff3, Android 01a22ab9-5334-7c12),
+fixes not seen on screen. Still not seen: the Lab switches, the comeback pop-up,
+Avoidance, Admin → Demo. Founder to decide: two calendars on Progress (the wall
+and Days you showed up), and "The quitter" keeping its capital mid-sentence.
+Next: the founder uses it, then decides on release (check the App Store
 age rating for "Hell no" and "Hell" first).
 
 **What the voice says: try the report** *(added 2026-11-29)*
 Built in the Lab (switch **What the voice says**), 7957d58 (OTA iOS 01a22a8a-9667-7c39, Android 01a22a8a-9667-7e8d), with demo data
-(Admin → Demo) that also fills Your receipts (`docs/voice-lines.md` step 5). Not
-checked on screen. Release once real answers vary. Waiting on the founder: the
+(Admin → Demo) that also fills Your receipts (`docs/voice-lines.md` step 5). Seen on
+screen 2026-11-29 with sample data. Release once real answers vary. Waiting on the founder: the
 six lines' wording (Admin → All wording, `voiceLines.line.*`), and whether
 ending a session early asks too.
 
