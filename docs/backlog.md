@@ -385,12 +385,9 @@ and uncomment them to fix it.
 
 ## Next (pre-launch)
 
-**Deploy the website's brand copy** *(added 2026-11-28)*
-Committed in 8871d66 and 7f07e4f (support-page "Get help" row with
-jonny@neuro-nudge.net; "meals" off the "What you track" card). The founder said
-yes to deploying on 2026-11-29, but the Firebase login had expired: run
-`firebase login --reauth`, then `firebase deploy --only hosting`. Still open on
-the site: the hero headline (founder, 2026-11-29: wait for the clean tagline).
+**Website hero headline** *(added 2026-11-28)*
+`hosting/index.html` still says "You know what to do. Now actually do it."
+Waiting for the founder's clean tagline (2026-11-29).
 
 **Full-codebase review: 36 verified findings, in three batches** *(added 2026-11-21)*
 Ten agents reviewed the codebase in five areas; a skeptic per area tried to
@@ -883,6 +880,10 @@ hard thing anyway.", what the app tracks and the one question it asks
 (founder's copy, keys `onboarding.intro.*`). "Just take me to the app" moved
 to it. Onboarding is eight screens now; the pull is still named first on
 screen 2.
+
+**Website brand copy deployed** *(2026-11-29, 8871d66 and 7f07e4f, live at version-2-4afa1.web.app)*
+The copy review's site changes, Meals taken off, and a "Get help" row
+(jonny@neuro-nudge.net) on the support page. The live pages match the repo.
 
 **Hot & Cold timer line matches its bell** *(2026-11-29, 7f07e4f, live OTA iOS 01a22a0b-c522-7550, Android 01a22a0b-c522-7cce; not checked on screen)*
 Past the target it says "Past your {time}. Time to get out." (was "Get out when
