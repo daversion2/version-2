@@ -600,6 +600,13 @@ users when profiles went owner-only.
 
 ## Features
 
+**Your voice + your receipts (Lab)** *(added 2026-11-30)*
+Spec: `docs/voice-and-receipts.md`. Users name the voice that says "skip it"
+and pick their own words for the start and keep-going ratings (approved preset
+lists are in the spec), set in onboarding and Settings; a Progress card then
+reports effort in those words. Build in the Lab first, in the spec's order.
+Mockups linked from the spec.
+
 **Pods: a partner or small accountability group** *(added 2026-11-27)*
 2–5 people see that each other showed up today and how hard it was (friction
 shared by default, toggle off). Pod streak = anyone showed up; everyone gets a
