@@ -386,7 +386,7 @@ export const appRatingLogId = (appId: string, sessionId: string): string => `${a
  * Log a habit completion with optional backdating, notes, and tracking/reflection.
  * @param userId - User ID
  * @param habitId - Habit ID
- * @param difficulty - 'easy' (1 pt) or 'challenging' (2 pts)
+ * @param difficulty - 'easy' (1 pt) or 'challenging' (2 pts), when there's no 1–3 rating
  * @param date - Optional YYYY-MM-DD date string for backdating (defaults to today)
  * @param notes - Optional free-text notes for this completion
  * @param extras - Optional per-practice metrics + override reflection
@@ -405,7 +405,15 @@ export const logHabitCompletion = async (
   const dayOnly = typeof extras?.dayRating === 'number' && typeof extras?.resistance !== 'number';
   const keepGoingOnly =
     !dayOnly && typeof extras?.keepGoing === 'number' && typeof extras?.resistance !== 'number';
-  const points = dayOnly ? extras!.dayRating! : keepGoingOnly ? extras!.keepGoing! : difficulty === 'easy' ? 1 : 2;
+  const binary = difficulty === 'easy' ? 1 : 2;
+  // What completePractice awards, so deleting the log takes back the same XP.
+  const points = dayOnly
+    ? extras!.dayRating!
+    : keepGoingOnly
+      ? extras!.keepGoing!
+      : typeof extras?.resistance === 'number'
+        ? normalizeResistance(extras.resistance, RESISTANCE_SCALE)
+        : binary;
   const now = new Date();
   const logDate = date || toLocalDateString(now);
 
@@ -414,7 +422,7 @@ export const logHabitCompletion = async (
     type: 'nudge',
     reference_id: habitId,
     points,
-    difficulty: dayOnly || keepGoingOnly ? 0 : points,
+    difficulty: dayOnly || keepGoingOnly ? 0 : binary,
     date: logDate,
     completed_at: now.toISOString(), // Actual time logged
   };

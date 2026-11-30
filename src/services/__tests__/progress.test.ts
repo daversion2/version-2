@@ -87,6 +87,15 @@ describe('Progress Service - Delete and Update Logs', () => {
       );
     });
 
+    it('takes back 3 XP for an older log rated 3 that stored 2 points', async () => {
+      const rated = { type: 'nudge', reference_id: 'app:meditate', points: 2, difficulty: 2, resistance: 3, resistance_scale: 3, date: '2026-11-01' };
+      addMockDocument(`users/${userId}/completionLogs`, 'rated-3', { ...rated, completed_at: '2026-11-01T10:00:00.000Z' });
+      expect((await deleteCompletionLog(userId, 'rated-3')).pointsRemoved).toBe(3);
+      // Before ratings were their own XP, what's stored is all there is to go on.
+      addMockDocument(`users/${userId}/completionLogs`, 'old-3', { ...rated, completed_at: '2026-10-01T10:00:00.000Z' });
+      expect((await deleteCompletionLog(userId, 'old-3')).pointsRemoved).toBe(2);
+    });
+
     it('handles log with no points (edge case)', async () => {
       const logId = 'log-no-points';
 

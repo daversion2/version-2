@@ -23,6 +23,19 @@ import type { HomeAppData } from './homeDashboardLoad';
 import { platesOf } from './mealsMath';
 import { copyText } from './appCopy';
 
+/** Ratings earn their own 1–3 as XP since the end of this day; before it a streak multiplier applied. */
+const RATED_XP_SINCE = '2026-10-12';
+
+/**
+ * The XP a log earned. Until 2026-11-30 a rated log stored at most 2 points
+ * (the old easy/challenging binary) while a 3 earned 3, so a delete left 1 XP
+ * behind. New logs store what they earned; this reads the older ones right.
+ */
+export const earnedXp = (log: Pick<CompletionLog, 'type' | 'points' | 'resistance' | 'resistance_scale' | 'completed_at'>): number => {
+  const rated = log.type === 'nudge' && log.resistance === 3 && log.resistance_scale === 3 && (log.points ?? 0) === 2;
+  return rated && (log.completed_at ?? '') >= RATED_XP_SINCE ? 3 : log.points || 0;
+};
+
 export interface EnrichedCompletionLog extends CompletionLog {
   name: string;
 }
@@ -70,6 +83,7 @@ export const getCompletionLogsWithNames = async (
       const name = log.type === 'challenge' ? challengeMap.get(log.reference_id) : habitMap.get(log.reference_id);
       return {
         ...log,
+        points: earnedXp(log),
         // An app session is filed under `app:<id>` — no habit doc to name it.
         name: name || appNameFor(log.reference_id) || 'Unknown',
       };
@@ -207,7 +221,7 @@ export const deleteCompletionLog = async (
   }
 
   const logData = logSnap.data() as CompletionLog;
-  const points = logData.points || 0;
+  const points = earnedXp(logData);
   const isPracticeRep = logData.type === 'nudge';
 
   // Was this the practice's last rep? Read BEFORE the delete — afterwards the

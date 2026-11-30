@@ -1,4 +1,5 @@
 import { completePractice } from '../practices';
+import { deleteCompletionLog } from '../progress';
 import { addMockDocument, getMockDB, resetMockDB } from '../__mocks__/firestore';
 import { toLocalDateString, getTodayString, getYesterdayString } from '../../utils/date';
 
@@ -81,6 +82,17 @@ describe('completePractice', () => {
       const result = await completePractice(userId, practice, { difficulty, resistance });
       expect(result.pointsEarned).toBe(expected);
       expect(userDoc().totalWillpowerPoints).toBe(10 + expected);
+    });
+
+    it('gives back exactly what it earned when the log is deleted', async () => {
+      seedUser({ totalWillpowerPoints: 10 });
+      const { logId } = await completePractice(userId, practice, { difficulty: 'challenging', resistance: 3 });
+      expect(userDoc().totalWillpowerPoints).toBe(13);
+      // The legacy binary stays 1 or 2.
+      const log = getMockDB()[`users/${userId}/completionLogs`][logId].data;
+      expect(log).toMatchObject({ points: 3, difficulty: 2, resistance: 3 });
+      await deleteCompletionLog(userId, logId);
+      expect(userDoc().totalWillpowerPoints).toBe(10);
     });
 
     it('falls back to the binary difficulty when there is no rating', async () => {
