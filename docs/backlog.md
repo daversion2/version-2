@@ -642,6 +642,12 @@ the answers vary. Waiting on the founder: the six lines' wording (editable in
 Admin → All wording, `voiceLines.line.*`), and whether ending a session early
 asks too.
 
+**A quiz: what does your voice tell you?** *(added 2026-11-29; to explore next, founder's idea, nothing designed)*
+A survey or quiz that helps someone work out what their voice says to get them
+to quit or not start. Related: the six lines in `docs/voice-lines.md` (their
+wording is still open, and a quiz could choose them per person), naming the
+voice and its onboarding (`docs/voice-and-receipts.md`).
+
 **Pods: a partner or small accountability group** *(added 2026-11-27)*
 2–5 people see that each other showed up today and how hard it was (friction
 shared by default, toggle off). Pod streak = anyone showed up; everyone gets a
